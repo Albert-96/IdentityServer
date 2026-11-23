@@ -1,0 +1,229 @@
+{
+  "stage": "code-generation",
+  "unit": "u1-browser-sign-in",
+  "upstream_ids": [
+    "AC1.1.1",
+    "AC1.2.1",
+    "AC1.3.1",
+    "AC2.1.1",
+    "AC2.1.2",
+    "AC2.2.1",
+    "AC2.5.1",
+    "AC3.5.1",
+    "AC5.5.1",
+    "AC5.5.2",
+    "AC5.5.3",
+    "AC5.5.4",
+    "AC6.2.1",
+    "NFR2.1",
+    "NFR2.2",
+    "NFR1.1",
+    "NFR1.2",
+    "NFR1.3",
+    "NFR6.1",
+    "NFR6.2",
+    "NFR3.1",
+    "NFR3.2",
+    "NFR3.3",
+    "NFR4.1",
+    "NFR4.2",
+    "NFR9.1",
+    "BR1.1",
+    "BR1.2",
+    "BR2.1",
+    "BR2.2",
+    "BR2.3",
+    "BR2.4",
+    "BR3.1",
+    "BR3.2",
+    "BR4.1",
+    "BR4.2",
+    "BR5.1",
+    "BR5.2"
+  ],
+  "coverage": [
+    {
+      "id": "AC1.1.1",
+      "status": "OK",
+      "target": "tests/IdentityServer.U1.BrowserTests/BrowserSignInTests.cs"
+    },
+    {
+      "id": "AC1.2.1",
+      "status": "OK",
+      "target": "tests/IdentityServer.U1.BrowserTests/BrowserSignInTests.cs"
+    },
+    {
+      "id": "AC1.3.1",
+      "status": "OK",
+      "target": "tests/IdentityServer.U1.BrowserTests/BrowserSignInTests.cs"
+    },
+    {
+      "id": "AC2.1.1",
+      "status": "OK",
+      "target": "tests/IdentityServer.U1.Tests/TenantDiscoveryTests.cs"
+    },
+    {
+      "id": "AC2.1.2",
+      "status": "OK",
+      "target": "tests/IdentityServer.U1.Tests/TenantIdentityTests.cs"
+    },
+    {
+      "id": "AC2.2.1",
+      "status": "OK",
+      "target": "tests/IdentityServer.U1.Tests/TenantIdentityTests.cs"
+    },
+    {
+      "id": "AC2.5.1",
+      "status": "OK",
+      "target": "src/IdentityServer.Ui/src/browser-sign-in.u1.spec.ts"
+    },
+    {
+      "id": "AC3.5.1",
+      "status": "OK",
+      "target": "tests/IdentityServer.U1.IntegrationTests/RepositoryTests.cs"
+    },
+    {
+      "id": "AC5.5.1",
+      "status": "OK",
+      "target": "tests/IdentityServer.U1.IntegrationTests/AuditCollectorTests.cs"
+    },
+    {
+      "id": "AC5.5.2",
+      "status": "GAP"
+    },
+    {
+      "id": "AC5.5.3",
+      "status": "OK",
+      "target": "tests/IdentityServer.U1.IntegrationTests/AuditCollectorTests.cs"
+    },
+    {
+      "id": "AC5.5.4",
+      "status": "GAP"
+    },
+    {
+      "id": "AC6.2.1",
+      "status": "OK",
+      "target": "tests/IdentityServer.U1.IntegrationTests/IssuerReplicaTests.cs"
+    },
+    {
+      "id": "NFR2.1",
+      "status": "GAP"
+    },
+    {
+      "id": "NFR2.2",
+      "status": "GAP"
+    },
+    {
+      "id": "NFR1.1",
+      "status": "OK",
+      "target": "tests/IdentityServer.U1.BrowserTests/BrowserSignInTests.cs"
+    },
+    {
+      "id": "NFR1.2",
+      "status": "OK",
+      "target": "tests/IdentityServer.U1.IntegrationTests/IssuerProtocolTests.cs"
+    },
+    {
+      "id": "NFR1.3",
+      "status": "OK",
+      "target": "tests/IdentityServer.U1.Tests/BrowserAuthorizationTests.cs"
+    },
+    {
+      "id": "NFR6.1",
+      "status": "OK",
+      "target": "tests/IdentityServer.U1.IntegrationTests/RepositoryTests.cs"
+    },
+    {
+      "id": "NFR6.2",
+      "status": "OK",
+      "target": "tests/IdentityServer.U1.IntegrationTests/TenantPersistenceTests.cs"
+    },
+    {
+      "id": "NFR3.1",
+      "status": "GAP"
+    },
+    {
+      "id": "NFR3.2",
+      "status": "OK",
+      "target": "tests/IdentityServer.U1.IntegrationTests/IssuerReplicaTests.cs"
+    },
+    {
+      "id": "NFR3.3",
+      "status": "GAP"
+    },
+    {
+      "id": "NFR4.1",
+      "status": "OK",
+      "target": "tests/IdentityServer.U1.IntegrationTests/IssuerReplicaTests.cs"
+    },
+    {
+      "id": "NFR4.2",
+      "status": "OK",
+      "target": "tests/IdentityServer.U1.IntegrationTests/IssuerProtocolTests.cs"
+    },
+    {
+      "id": "NFR9.1",
+      "status": "GAP"
+    },
+    {
+      "id": "BR1.1",
+      "status": "OK",
+      "target": "tests/IdentityServer.U1.Tests/RegistrationPermissionTests.cs"
+    },
+    {
+      "id": "BR1.2",
+      "status": "OK",
+      "target": "tests/IdentityServer.U1.IntegrationTests/RepositoryTests.cs"
+    },
+    {
+      "id": "BR2.1",
+      "status": "OK",
+      "target": "tests/IdentityServer.U1.Tests/TenantDiscoveryTests.cs"
+    },
+    {
+      "id": "BR2.2",
+      "status": "OK",
+      "target": "tests/IdentityServer.U1.Tests/TenantIdentityTests.cs"
+    },
+    {
+      "id": "BR2.3",
+      "status": "OK",
+      "target": "tests/IdentityServer.U1.IntegrationTests/IssuerProtocolTests.cs"
+    },
+    {
+      "id": "BR2.4",
+      "status": "OK",
+      "target": "tests/IdentityServer.U1.IntegrationTests/IssuerProtocolTests.cs"
+    },
+    {
+      "id": "BR3.1",
+      "status": "OK",
+      "target": "tests/IdentityServer.U1.BrowserTests/BrowserSignInTests.cs"
+    },
+    {
+      "id": "BR3.2",
+      "status": "OK",
+      "target": "tests/IdentityServer.U1.IntegrationTests/IssuerReplicaTests.cs"
+    },
+    {
+      "id": "BR4.1",
+      "status": "OK",
+      "target": "src/IdentityServer.Ui/src/browser-sign-in.u1.spec.ts"
+    },
+    {
+      "id": "BR4.2",
+      "status": "OK",
+      "target": "tests/IdentityServer.U1.IntegrationTests/RepositoryTests.cs"
+    },
+    {
+      "id": "BR5.1",
+      "status": "OK",
+      "target": "tests/IdentityServer.U1.IntegrationTests/AuditCollectorTests.cs"
+    },
+    {
+      "id": "BR5.2",
+      "status": "OK",
+      "target": "tests/IdentityServer.U1.Tests/AuditEventTests.cs"
+    }
+  ]
+}

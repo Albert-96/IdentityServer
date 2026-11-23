@@ -1,0 +1,17 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/IdentityServer.Domain/IdentityServer.Domain.csproj" />
+    <Project Path="src/IdentityServer.Application/IdentityServer.Application.csproj" />
+    <Project Path="src/IdentityServer.Infrastructure/IdentityServer.Infrastructure.csproj" />
+    <Project Path="src/IdentityServer.Host/IdentityServer.Host.csproj" />
+  </Folder>
+  <Folder Name="/samples/">
+    <Project Path="samples/IdentityServer.SampleClient/IdentityServer.SampleClient.csproj" />
+    <Project Path="samples/IdentityServer.SampleApi/IdentityServer.SampleApi.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/IdentityServer.U1.Tests/IdentityServer.U1.Tests.csproj" />
+    <Project Path="tests/IdentityServer.U1.IntegrationTests/IdentityServer.U1.IntegrationTests.csproj" />
+    <Project Path="tests/IdentityServer.U1.BrowserTests/IdentityServer.U1.BrowserTests.csproj" />
+  </Folder>
+</Solution>

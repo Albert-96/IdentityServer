@@ -1,0 +1,122 @@
+{
+  "stage": "infrastructure-design",
+  "unit": "u1-browser-sign-in",
+  "upstream_ids": [
+    "NFR2.1",
+    "NFR2.2",
+    "NFR1.1",
+    "NFR1.2",
+    "NFR1.3",
+    "NFR6.1",
+    "NFR6.2",
+    "NFR3.1",
+    "NFR3.2",
+    "NFR3.3",
+    "NFR4.1",
+    "NFR4.2",
+    "NFR9.1",
+    "NFR7.1",
+    "NFR8.1",
+    "NFR10.1",
+    "NFR5.1",
+    "NFR5.2",
+    "NFR5.3"
+  ],
+  "coverage": [
+    {
+      "id": "NFR2.1",
+      "status": "OK",
+      "target": "monitoring-design.md — token latency metrics and synthetic load"
+    },
+    {
+      "id": "NFR2.2",
+      "status": "OK",
+      "target": "monitoring-design.md — interactive latency by server span"
+    },
+    {
+      "id": "NFR1.1",
+      "status": "OK",
+      "target": "infrastructure-specification.md — trusted HTTPS ingress, restricted networks and distributed throttling"
+    },
+    {
+      "id": "NFR1.2",
+      "status": "N/A",
+      "target": "CSRF checks and one-time code association are application rules; the same-origin and transport prerequisites are covered by NFR1.1."
+    },
+    {
+      "id": "NFR1.3",
+      "status": "OK",
+      "target": "infrastructure-specification.md — deployment-scoped key and secret store"
+    },
+    {
+      "id": "NFR6.1",
+      "status": "N/A",
+      "target": "Tenant subject scoping, export projections and erasure are application storage operations."
+    },
+    {
+      "id": "NFR6.2",
+      "status": "OK",
+      "target": "infrastructure-specification.md — catalog routing and configured regional data placement"
+    },
+    {
+      "id": "NFR3.1",
+      "status": "OK",
+      "target": "infrastructure-specification.md — measured sizing and separately sized SQL Server and Redis"
+    },
+    {
+      "id": "NFR3.2",
+      "status": "OK",
+      "target": "infrastructure-specification.md — replica topology, shared keys and Redis"
+    },
+    {
+      "id": "NFR3.3",
+      "status": "OK",
+      "target": "monitoring-design.md and cicd-pipeline.md — synthetic availability and recovery rehearsal"
+    },
+    {
+      "id": "NFR4.1",
+      "status": "OK",
+      "target": "infrastructure-specification.md — deployment-scoped key ring and Redis"
+    },
+    {
+      "id": "NFR4.2",
+      "status": "OK",
+      "target": "infrastructure-specification.md and monitoring-design.md — issuer key storage and expiry alerts"
+    },
+    {
+      "id": "NFR9.1",
+      "status": "OK",
+      "target": "cicd-pipeline.md — same artifact and separate migration job"
+    },
+    {
+      "id": "NFR7.1",
+      "status": "OK",
+      "target": "cicd-pipeline.md — unit, integration and browser verification evidence"
+    },
+    {
+      "id": "NFR8.1",
+      "status": "OK",
+      "target": "cicd-pipeline.md — rendered screen accessibility verification gate"
+    },
+    {
+      "id": "NFR10.1",
+      "status": "OK",
+      "target": "cicd-pipeline.md and monitoring-design.md — release evidence and valid sign-in monitoring"
+    },
+    {
+      "id": "NFR5.1",
+      "status": "OK",
+      "target": "monitoring-design.md — three distinct logs, access boundary, and URL redaction"
+    },
+    {
+      "id": "NFR5.2",
+      "status": "OK",
+      "target": "monitoring-design.md — OpenTelemetry traces, bounded metrics and exemplars"
+    },
+    {
+      "id": "NFR5.3",
+      "status": "OK",
+      "target": "monitoring-design.md — probes, sign-in and token signals and audit delivery alerts"
+    }
+  ]
+}

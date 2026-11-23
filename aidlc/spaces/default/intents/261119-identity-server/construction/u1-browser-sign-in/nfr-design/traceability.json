@@ -1,0 +1,122 @@
+{
+  "stage": "nfr-design",
+  "unit": "u1-browser-sign-in",
+  "upstream_ids": [
+    "NFR2.1",
+    "NFR2.2",
+    "NFR1.1",
+    "NFR1.2",
+    "NFR1.3",
+    "NFR6.1",
+    "NFR6.2",
+    "NFR3.1",
+    "NFR3.2",
+    "NFR3.3",
+    "NFR4.1",
+    "NFR4.2",
+    "NFR9.1",
+    "NFR5.1",
+    "NFR5.2",
+    "NFR5.3",
+    "NFR7.1",
+    "NFR8.1",
+    "NFR10.1"
+  ],
+  "coverage": [
+    {
+      "id": "NFR2.1",
+      "status": "OK",
+      "target": "performance-design.md — indexed redemption, pooling, timing and cache measurement"
+    },
+    {
+      "id": "NFR2.2",
+      "status": "OK",
+      "target": "performance-design.md — tenant lookup, product asset delivery and measured sign-in spans"
+    },
+    {
+      "id": "NFR1.1",
+      "status": "OK",
+      "target": "security-design.md — HTTPS, host boundary, cookies, authorization and rate limits"
+    },
+    {
+      "id": "NFR1.2",
+      "status": "OK",
+      "target": "security-design.md — CSRF protection, stored session binding and one-time code redemption"
+    },
+    {
+      "id": "NFR1.3",
+      "status": "OK",
+      "target": "security-design.md — explicit tenant consent, protected configuration and public keys"
+    },
+    {
+      "id": "NFR6.1",
+      "status": "OK",
+      "target": "security-design.md — tenant-and-subject scoped privacy operations"
+    },
+    {
+      "id": "NFR6.2",
+      "status": "OK",
+      "target": "security-design.md — controlled storage routing and tenancy"
+    },
+    {
+      "id": "NFR3.1",
+      "status": "OK",
+      "target": "scalability-design.md — capacity baseline and pooled or dedicated routes"
+    },
+    {
+      "id": "NFR3.2",
+      "status": "OK",
+      "target": "scalability-design.md — stateless replica scaling and shared state"
+    },
+    {
+      "id": "NFR3.3",
+      "status": "OK",
+      "target": "reliability-design.md — successful synthetic journeys per scheduled opportunity and recovery checks"
+    },
+    {
+      "id": "NFR4.1",
+      "status": "OK",
+      "target": "reliability-design.md — shared persistent keys and Redis state"
+    },
+    {
+      "id": "NFR4.2",
+      "status": "OK",
+      "target": "reliability-design.md — publish before use and key overlap"
+    },
+    {
+      "id": "NFR9.1",
+      "status": "OK",
+      "target": "reliability-design.md — one build artifact, environment configuration and separate migration"
+    },
+    {
+      "id": "NFR5.1",
+      "status": "OK",
+      "target": "observability-design.md — independent log categories and restricted metadata"
+    },
+    {
+      "id": "NFR5.2",
+      "status": "OK",
+      "target": "observability-design.md — traces, bounded metrics and correlation"
+    },
+    {
+      "id": "NFR5.3",
+      "status": "OK",
+      "target": "observability-design.md — liveness, readiness and failure signals"
+    },
+    {
+      "id": "NFR7.1",
+      "status": "OK",
+      "target": "logical-components.md — layered and integrated browser verification"
+    },
+    {
+      "id": "NFR8.1",
+      "status": "OK",
+      "target": "logical-components.md — rendered accessibility verification"
+    },
+    {
+      "id": "NFR10.1",
+      "status": "OK",
+      "target": "logical-components.md — repeatable onboarding, success rate and release evidence"
+    }
+  ]
+}

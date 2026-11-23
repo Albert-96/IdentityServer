@@ -1,0 +1,190 @@
+{
+  "stage": "requirements-analysis",
+  "ids": [
+    {
+      "id": "FR1",
+      "kind": "functional"
+    },
+    {
+      "id": "FR2",
+      "kind": "functional"
+    },
+    {
+      "id": "FR3",
+      "kind": "functional"
+    },
+    {
+      "id": "FR4",
+      "kind": "functional"
+    },
+    {
+      "id": "FR5",
+      "kind": "functional"
+    },
+    {
+      "id": "FR6",
+      "kind": "functional"
+    },
+    {
+      "id": "FR7",
+      "kind": "functional"
+    },
+    {
+      "id": "FR8",
+      "kind": "functional"
+    },
+    {
+      "id": "FR9",
+      "kind": "functional"
+    },
+    {
+      "id": "FR10",
+      "kind": "functional"
+    },
+    {
+      "id": "FR11",
+      "kind": "functional"
+    },
+    {
+      "id": "FR12",
+      "kind": "functional"
+    },
+    {
+      "id": "FR13",
+      "kind": "functional"
+    },
+    {
+      "id": "FR14",
+      "kind": "functional"
+    },
+    {
+      "id": "FR15",
+      "kind": "functional"
+    },
+    {
+      "id": "FR15.1",
+      "kind": "functional",
+      "of": "FR15"
+    },
+    {
+      "id": "FR15.2",
+      "kind": "functional",
+      "of": "FR15"
+    },
+    {
+      "id": "FR15.3",
+      "kind": "functional",
+      "of": "FR15"
+    },
+    {
+      "id": "FR15.4",
+      "kind": "functional",
+      "of": "FR15"
+    },
+    {
+      "id": "FR15.5",
+      "kind": "functional",
+      "of": "FR15"
+    },
+    {
+      "id": "FR16",
+      "kind": "functional"
+    },
+    {
+      "id": "FR17",
+      "kind": "functional"
+    },
+    {
+      "id": "FR18",
+      "kind": "functional"
+    },
+    {
+      "id": "FR19",
+      "kind": "functional"
+    },
+    {
+      "id": "FR20",
+      "kind": "functional"
+    },
+    {
+      "id": "FR21",
+      "kind": "functional"
+    },
+    {
+      "id": "FR22",
+      "kind": "functional"
+    },
+    {
+      "id": "FR23",
+      "kind": "functional"
+    },
+    {
+      "id": "FR24",
+      "kind": "functional"
+    },
+    {
+      "id": "FR25",
+      "kind": "functional"
+    },
+    {
+      "id": "FR26",
+      "kind": "functional"
+    },
+    {
+      "id": "FR27",
+      "kind": "functional"
+    },
+    {
+      "id": "FR28",
+      "kind": "functional"
+    },
+    {
+      "id": "NFR1",
+      "kind": "non-functional"
+    },
+    {
+      "id": "NFR2",
+      "kind": "non-functional"
+    },
+    {
+      "id": "NFR3",
+      "kind": "non-functional"
+    },
+    {
+      "id": "NFR4",
+      "kind": "non-functional"
+    },
+    {
+      "id": "NFR5",
+      "kind": "non-functional"
+    },
+    {
+      "id": "NFR6",
+      "kind": "non-functional"
+    },
+    {
+      "id": "NFR7",
+      "kind": "non-functional"
+    },
+    {
+      "id": "NFR8",
+      "kind": "non-functional"
+    },
+    {
+      "id": "NFR9",
+      "kind": "non-functional"
+    },
+    {
+      "id": "NFR10",
+      "kind": "non-functional"
+    },
+    {
+      "id": "FR29",
+      "kind": "functional"
+    },
+    {
+      "id": "FR30",
+      "kind": "functional"
+    }
+  ]
+}

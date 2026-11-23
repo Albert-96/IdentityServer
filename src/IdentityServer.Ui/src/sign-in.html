@@ -1,0 +1,138 @@
+<main class="page">
+  <section class="card" aria-labelledby="screen-title" [attr.aria-busy]="pending">
+    <h1 id="screen-title">{{ heading }}</h1>
+    @if (admin && organization) { <p class="context">{{ organization }}</p> }
+    @if (error) {
+      <div #errorSummary class="error-summary" role="alert" tabindex="-1" data-testid="form-error-summary">
+        <p-message severity="error">{{ error }}</p-message>
+      </div>
+    }
+    @if (pending) { <p class="progress" role="status">Please wait…</p> }
+
+    @if (available && admin && organization) {
+      @if (issuedSecret) {
+        <section class="registration-result" aria-labelledby="registered-title">
+          <h2 id="registered-title">Client registered</h2>
+          <label for="issued-secret">Client secret</label>
+          <input pInputText id="issued-secret" readonly [value]="issuedSecret" data-testid="registration-issued-secret">
+          <p>Copy this secret now. It is shown once.</p>
+          @if (auditRecoveryId) { <p-message severity="warn">Audit submission needs review. Event ID {{ auditRecoveryId }}.</p-message> }
+        </section>
+      }
+      <form (ngSubmit)="register()" data-testid="registration-form" autocomplete="off" novalidate>
+        <div class="field">
+          <label for="client-id">Client ID</label>
+          <input pInputText id="client-id" name="clientId" [(ngModel)]="clientId"
+            [attr.aria-invalid]="!!fields['clientId']" [attr.aria-describedby]="fields['clientId'] ? 'client-id-error' : null"
+            data-testid="registration-client-id" required>
+          @if (fields['clientId']) { <small class="field-error" id="client-id-error">{{ fields['clientId'] }}</small> }
+        </div>
+        <div class="field">
+          <label for="client-name">Display name</label>
+          <input pInputText id="client-name" name="displayName" [(ngModel)]="displayName"
+            [attr.aria-invalid]="!!fields['displayName']" [attr.aria-describedby]="fields['displayName'] ? 'client-name-error' : null"
+            data-testid="registration-display-name" required>
+          @if (fields['displayName']) { <small class="field-error" id="client-name-error">{{ fields['displayName'] }}</small> }
+        </div>
+        <div class="field">
+          <label for="redirect-uri">Sign-in callback URL</label>
+          <input pInputText id="redirect-uri" name="redirectUri" type="url" [(ngModel)]="redirectUri"
+            [attr.aria-invalid]="!!fields['redirectUris']" [attr.aria-describedby]="fields['redirectUris'] ? 'redirect-uri-error' : null"
+            data-testid="registration-redirect-uri" required>
+          @if (fields['redirectUris']) { <small class="field-error" id="redirect-uri-error">{{ fields['redirectUris'] }}</small> }
+        </div>
+        <div class="field">
+          <label for="post-logout-uri">Post-logout callback URL (optional)</label>
+          <input pInputText id="post-logout-uri" name="postLogoutUri" type="url" [(ngModel)]="postLogoutUri"
+            [attr.aria-invalid]="!!fields['postLogoutRedirectUris']" [attr.aria-describedby]="fields['postLogoutRedirectUris'] ? 'post-logout-uri-error' : null"
+            data-testid="registration-post-logout-uri">
+          @if (fields['postLogoutRedirectUris']) { <small class="field-error" id="post-logout-uri-error">{{ fields['postLogoutRedirectUris'] }}</small> }
+        </div>
+        <div class="field">
+          <label for="approved-grant">Grant</label>
+          <input pInputText id="approved-grant" value="Authorization Code" readonly data-testid="registration-grant">
+        </div>
+        <div class="field">
+          <label for="scopes">Scopes</label>
+          <input pInputText id="scopes" name="scopes" [(ngModel)]="requestedScopes"
+            [attr.aria-invalid]="!!fields['scopes']"
+            [attr.aria-describedby]="fields['scopes'] ? 'scope-hint scope-error' : 'scope-hint'"
+            data-testid="registration-scopes" required>
+          <small id="scope-hint">Separate scopes with spaces.</small>
+          @if (fields['scopes']) { <small class="field-error" id="scope-error">{{ fields['scopes'] }}</small> }
+        </div>
+        <p-button type="submit" label="Register client" [disabled]="pending" data-testid="registration-submit"></p-button>
+      </form>
+    } @else if (available && !admin && stage === 'consent') {
+      <p><strong>{{ consentClient }}</strong> requests the following access.</p>
+      <ul>
+        @for (scope of consentScopes; track scope) { <li>{{ scope }}</li> }
+      </ul>
+      <div class="actions">
+        <p-button label="Allow" (onClick)="consent(true)" [disabled]="pending" data-testid="consent-approve"></p-button>
+        <p-button label="Deny" [text]="true" (onClick)="consent(false)" [disabled]="pending" data-testid="consent-deny"></p-button>
+      </div>
+    } @else if (available && (admin || stage === 'credentials')) {
+      <form (ngSubmit)="submitCredentials()" novalidate data-testid="credentials-form">
+        @if (admin) {
+          <div class="field">
+            <label for="admin-organization">Organization code</label>
+            <input pInputText id="admin-organization" name="organization" [(ngModel)]="organizationCode"
+              [attr.aria-invalid]="!!fields['organizationCode']" [attr.aria-describedby]="fields['organizationCode'] ? 'admin-org-error' : null"
+              data-testid="admin-organization-code" required>
+            @if (fields['organizationCode']) { <small class="field-error" id="admin-org-error">{{ fields['organizationCode'] }}</small> }
+          </div>
+        }
+        <div class="field">
+          <label for="credential-email">Email</label>
+          <input pInputText id="credential-email" name="email" type="email" autocomplete="username" [(ngModel)]="email"
+            [attr.aria-invalid]="!!fields['email']" [attr.aria-describedby]="fields['email'] ? 'credential-email-error' : null"
+            data-testid="credential-email" required>
+          @if (fields['email']) { <small class="field-error" id="credential-email-error">{{ fields['email'] }}</small> }
+        </div>
+        <div class="field">
+          <label for="credential-password">Password</label>
+          <input pInputText id="credential-password" name="password" type="password" autocomplete="current-password" [(ngModel)]="password"
+            [attr.aria-invalid]="!!fields['password']" [attr.aria-describedby]="fields['password'] ? 'credential-password-error' : null"
+            data-testid="credential-password" required>
+          @if (fields['password']) { <small class="field-error" id="credential-password-error">{{ fields['password'] }}</small> }
+        </div>
+        <div class="actions">
+          <p-button type="submit" label="Sign in" [disabled]="pending" data-testid="credential-submit"></p-button>
+          @if (!admin) {
+            <p-button type="button" label="Use a different organization" [text]="true" [disabled]="pending"
+              (onClick)="switchOrganization()" data-testid="credential-switch-organization"></p-button>
+          }
+        </div>
+      </form>
+    } @else if (available && stage === 'organization') {
+      <form (ngSubmit)="discover(true)" novalidate data-testid="organization-form">
+        <div class="field">
+          <label for="organization-code">Organization code</label>
+          <input pInputText id="organization-code" name="organizationCode" [(ngModel)]="organizationCode"
+            [attr.aria-invalid]="!!fields['organizationCode']"
+            [attr.aria-describedby]="fields['organizationCode'] ? 'organization-hint organization-error' : 'organization-hint'"
+            data-testid="organization-code" required>
+          <small id="organization-hint">Your organization’s administrator can give you this code.</small>
+          @if (fields['organizationCode']) { <small class="field-error" id="organization-error">{{ fields['organizationCode'] }}</small> }
+        </div>
+        <p-button type="submit" label="Continue" [disabled]="pending" data-testid="organization-submit"></p-button>
+      </form>
+    } @else if (available && stage === 'discover') {
+      <form (ngSubmit)="discover(false)" novalidate data-testid="discovery-form">
+        <div class="field">
+          <label for="discovery-email">Email</label>
+          <input pInputText id="discovery-email" name="email" type="email" autocomplete="username" [(ngModel)]="email"
+            [attr.aria-invalid]="!!fields['email']" [attr.aria-describedby]="fields['email'] ? 'discovery-email-error' : null"
+            data-testid="discovery-email" required>
+          @if (fields['email']) { <small class="field-error" id="discovery-email-error">{{ fields['email'] }}</small> }
+        </div>
+        <div class="actions">
+          <p-button type="submit" label="Continue" [disabled]="pending" data-testid="discovery-submit"></p-button>
+          <p-button type="button" label="Use an organization code" [text]="true" [disabled]="pending"
+            (onClick)="switchOrganization()" data-testid="discovery-use-code"></p-button>
+        </div>
+      </form>
+    }
+  </section>
+</main>

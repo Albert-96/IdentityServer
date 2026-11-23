@@ -1,0 +1,41 @@
+export interface Interaction {
+  stage?: 'discover' | 'organization' | 'credentials' | 'consent' | 'redirect';
+  organization?: string;
+  csrfToken?: string;
+  client?: string;
+  scopes?: string[];
+  next?: string;
+  message?: string;
+  fields?: Record<string, string>;
+  clientId?: string;
+  clientSecret?: string;
+  auditRecoveryId?: string;
+}
+
+export class RequestFailure extends Error {
+  constructor(readonly status: number, readonly payload: Interaction) {
+    super(payload.message ?? 'We couldn’t complete that request. Try again shortly.');
+  }
+}
+
+export async function readInteraction(path: string): Promise<Interaction> {
+  return readResponse(await fetch(path, { credentials: 'same-origin', cache: 'no-store' }));
+}
+
+export async function submitInteraction(path: string, csrfToken: string, body: object): Promise<Interaction> {
+  return readResponse(await fetch(path, {
+    method: 'POST',
+    credentials: 'same-origin',
+    cache: 'no-store',
+    headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken },
+    body: JSON.stringify(body),
+  }));
+}
+
+async function readResponse(response: Response): Promise<Interaction> {
+  const payload: Interaction = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new RequestFailure(response.status, payload);
+  }
+  return payload;
+}
