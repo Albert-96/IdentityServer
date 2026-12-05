@@ -71,6 +71,12 @@
 
 - **Construction Verification Command**: pwsh -NoProfile -Command "Set-Item Env:IDENTITYSERVER_CATALOG_TEST_CONNECTION 'Server=localhost;Database=IdentityServer_U1_Test_Catalog;Integrated Security=true;Encrypt=true;TrustServerCertificate=true'; Set-Item Env:IDENTITYSERVER_POOLED_TEST_CONNECTION 'Server=localhost;Database=IdentityServer_U1_Test_Pooled;Integrated Security=true;Encrypt=true;TrustServerCertificate=true'; Set-Item Env:IDENTITYSERVER_REDIS_TEST_ENDPOINT '127.0.0.1:6379'; ./tools/Test-U1.ps1"
 
+- **Active Unit**: u2-sign-in-and-accounts
+
+- **Unit Stage**: functional-design
+
+- **Unit State**: in-progress
+
 ## Phase Progress
 <!-- Status values: Pending, Active, Verified, Skipped -->
 
@@ -131,7 +137,7 @@
 - **Current Stage**: functional-design
 - **Next Stage**: nfr-requirements
 - **Status**: Running
-- **Last Updated**: 2026-11-22T20:09:18Z
+- **Last Updated**: 2026-12-05T05:45:14Z
 
 - **Construction Autonomy Mode**: autonomous
 

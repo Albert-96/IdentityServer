@@ -16509,3 +16509,90 @@
 **Message Id**: 1669538e
 
 ---
+
+## Human Turn
+**Timestamp**: 2026-12-05T05:05:30Z
+**Event**: HUMAN_TURN
+**Session**: 01a2446d-8ea5-7550-ab17-a01ddc49c36d
+**Origin**: person
+**Source**: typed
+**Message Id**: 1a5337d9
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-05T05:31:57Z
+**Event**: HUMAN_TURN
+**Session**: 01a2446d-8ea5-7550-ab17-a01ddc49c36d
+**Origin**: person
+**Source**: typed
+**Message Id**: 05f27178
+
+---
+
+## Session End
+**Timestamp**: 2026-12-05T05:35:43Z
+**Event**: SESSION_ENDED
+**Reason**: inferred - Codex has no SessionEnd event (D-4); reconciled at next SessionStart. Prior session 01a2446d-8ea5-7550-ab17-a01ddc49c36d last seen 2026-12-05T04:19:24.659Z.
+**Session**: 01a2446d-8ea5-7550-ab17-a01ddc49c36d
+
+---
+
+## Session Start
+**Timestamp**: 2026-12-05T05:35:45Z
+**Event**: SESSION_STARTED
+**Source**: startup
+**Session**: 01a244b3-74c5-7d40-93e4-b807ce58a03e
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-05T05:35:46Z
+**Event**: HUMAN_TURN
+**Session**: 01a244b3-74c5-7d40-93e4-b807ce58a03e
+**Origin**: person
+**Source**: typed
+**Message Id**: f8f06341
+
+---
+
+## Unit Started
+**Timestamp**: 2026-12-05T05:45:14Z
+**Event**: UNIT_STARTED
+**Stage**: functional-design
+**Unit**: u2-sign-in-and-accounts
+**Run floor**: STAGE_JUMPED:2026-11-21T10:57:50Z#5
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-05T05:46:35Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261119-identity-server/construction/u2-sign-in-and-accounts/functional-design/functional-design-questions.md
+**Context**: construction > u2-sign-in-and-accounts > functional-design > functional-design-questions.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-05T05:46:57Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261119-identity-server/construction/u2-sign-in-and-accounts/functional-design/functional-design-questions.md
+**Context**: construction > u2-sign-in-and-accounts > functional-design > functional-design-questions.md
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-05T05:47:03Z
+**Event**: DECISION_RECORDED
+**Stage**: functional-design
+**Decision**: [Product] Should an invited user be able to activate their account through the configured identity provider, or should they set up a local account first?
+**Options**: A. Allow either local setup or external sign-in during invitation activation. Create the account only after validating the invitation and the external identity against the same tenant and invitee.,B. Require local account setup during invitation activation. Let the user link their external identity after signing in to that account.,X. Other (please specify)
+**Unit**: u2-sign-in-and-accounts
+**Question Id**: 4526d802
+**Question Type**: stage-question
+**Question Chat**: 01a244b3-74c5-7d40-93e4-b807ce58a03e
+**Question Shows**: sha256:c505a865872053165644d99551c7cf613ce87e634295edd1a852d4f411c6ea6a
+
+---
