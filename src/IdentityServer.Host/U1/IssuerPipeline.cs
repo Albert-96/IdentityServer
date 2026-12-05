@@ -51,30 +51,17 @@ internal static class IssuerPipeline
         app.UseMiddleware<BrowserFlowMiddleware>();
         app.UseAuthentication();
         app.UseAuthorization();
-        app.MapHealthChecks("/health/live");
-        app.MapSignInEndpoints();
-        app.MapAdminClientEndpoints();
-        app.MapProtocolEndpoints();
+        app.UseHealthChecks("/health/live");
         MapUi(app);
+        app.MapControllers();
     }
 
     private static void MapUi(WebApplication app)
     {
-        var content = app.Configuration["IdentityServer:UiPath"] ??
-            (app.Environment.IsDevelopment()
-                ? Path.Combine(app.Environment.ContentRootPath, "..", "IdentityServer.Ui", "dist", "browser")
-                : Path.Combine(app.Environment.ContentRootPath, "wwwroot"));
-        content = Path.GetFullPath(content);
+        var content = IssuerUiController.ResolveContentRoot(app.Configuration, app.Environment);
         if (Directory.Exists(content))
         {
             app.UseStaticFiles(new StaticFileOptions { FileProvider = new PhysicalFileProvider(content) });
         }
-
-        var index = Path.Combine(content, "index.html");
-        app.MapGet("/signin", () => UiFile(index));
-        app.MapGet("/admin/clients", () => UiFile(index));
     }
-
-    private static IResult UiFile(string index) =>
-        File.Exists(index) ? Results.File(index, "text/html; charset=utf-8") : Results.StatusCode(StatusCodes.Status503ServiceUnavailable);
 }

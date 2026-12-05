@@ -1,0 +1,9 @@
+﻿<RunSettings>
+  <RunConfiguration>
+    <EnvironmentVariables>
+      <IDENTITYSERVER_CATALOG_TEST_CONNECTION>Server=localhost;Integrated Security=true;Encrypt=true;TrustServerCertificate=true</IDENTITYSERVER_CATALOG_TEST_CONNECTION>
+      <IDENTITYSERVER_POOLED_TEST_CONNECTION>Server=localhost;Integrated Security=true;Encrypt=true;TrustServerCertificate=true</IDENTITYSERVER_POOLED_TEST_CONNECTION>
+      <IDENTITYSERVER_REDIS_TEST_ENDPOINT>127.0.0.1:6379</IDENTITYSERVER_REDIS_TEST_ENDPOINT>
+    </EnvironmentVariables>
+  </RunConfiguration>
+</RunSettings>

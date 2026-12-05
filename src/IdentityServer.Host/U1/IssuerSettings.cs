@@ -1,6 +1,6 @@
 namespace IdentityServer.Host.U1;
 
-internal sealed class IssuerSettings
+public sealed class IssuerSettings
 {
     public required string Issuer { get; init; }
     public required string Redis { get; init; }

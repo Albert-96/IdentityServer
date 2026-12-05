@@ -10,7 +10,13 @@ namespace IdentityServer.Infrastructure.Persistence;
 
 public static class PersistenceRegistration
 {
-    public static OpenIddictBuilder AddIdentityServerPersistence(this IServiceCollection services)
+    public static OpenIddictBuilder AddIdentityServerPersistence(this IServiceCollection services) =>
+        services.AddIdentityServerPersistence(provider => provider.GetRequiredService<IConfiguration>().GetConnectionString("Catalog"));
+
+    internal static OpenIddictBuilder AddIdentityServerPersistence(this IServiceCollection services, Func<string?> catalogConnectionString) =>
+        services.AddIdentityServerPersistence(_ => catalogConnectionString());
+
+    private static OpenIddictBuilder AddIdentityServerPersistence(this IServiceCollection services, Func<IServiceProvider, string?> catalogConnectionString)
     {
         services.AddScoped<TenantBinding>();
         services.AddScoped<ITenantCatalog, TenantCatalog>();
@@ -20,7 +26,7 @@ public static class PersistenceRegistration
         services.AddScoped<IAuthorizationSubjectData, AuthorizationSubjectData>();
         services.AddDbContext<CatalogDbContext>((provider, options) =>
         {
-            var connection = provider.GetRequiredService<IConfiguration>().GetConnectionString("Catalog")
+            var connection = catalogConnectionString(provider)
                 ?? throw new InvalidOperationException("Configure the catalog database connection.");
             options.UseSqlServer(connection);
         });

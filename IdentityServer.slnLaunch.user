@@ -1,0 +1,22 @@
+[
+  {
+    "Name": "Local Manual Test",
+    "Projects": [
+      {
+        "Path": "samples\\IdentityServer.SampleApi\\IdentityServer.SampleApi.csproj",
+        "Action": "Start",
+        "DebugTarget": "localhost"
+      },
+      {
+        "Path": "samples\\IdentityServer.SampleClient\\IdentityServer.SampleClient.csproj",
+        "Action": "Start",
+        "DebugTarget": "localhost"
+      },
+      {
+        "Path": "src\\IdentityServer.Host\\IdentityServer.Host.csproj",
+        "Action": "Start",
+        "DebugTarget": "localhost"
+      }
+    ]
+  }
+]

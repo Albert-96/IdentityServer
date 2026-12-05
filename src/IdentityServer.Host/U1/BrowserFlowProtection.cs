@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.DataProtection;
 
 namespace IdentityServer.Host.U1;
 
-internal sealed class BrowserFlowProtection(IDataProtectionProvider provider)
+public sealed class BrowserFlowProtection(IDataProtectionProvider provider)
 {
     private readonly IDataProtector correlation = provider.CreateProtector("IdentityServer.BrowserCorrelation.v1");
     private readonly ITimeLimitedDataProtector continuation =

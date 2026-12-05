@@ -1,22 +1,9 @@
 using System.Security.Cryptography.X509Certificates;
-using IdentityServer.Application.AdminPermissions;
-using IdentityServer.Application.Audit;
-using IdentityServer.Application.Authorization;
-using IdentityServer.Application.ClientRegistry;
-using IdentityServer.Application.Identity;
-using IdentityServer.Application.Tenants;
-using IdentityServer.Domain.Identity;
-using IdentityServer.Infrastructure.Audit;
-using IdentityServer.Infrastructure.Persistence;
-using IdentityServer.Infrastructure.SharedState;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.DataProtection;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.Extensions.Options;
 using OpenTelemetry.Exporter;
 using OpenIddict.Server;
 using OpenTelemetry.Logs;
-using StackExchange.Redis;
 using static OpenIddict.Abstractions.OpenIddictConstants;
 using static OpenIddict.Server.OpenIddictServerEvents;
 
@@ -24,7 +11,7 @@ namespace IdentityServer.Host.U1;
 
 internal static class IssuerApplication
 {
-    public static void AddIssuer(this WebApplicationBuilder builder, IssuerSettings settings,
+    public static void AddServices(this WebApplicationBuilder builder, OpenIddictBuilder oidc, IssuerSettings settings,
         X509Certificate2 signingCertificate, X509Certificate2 encryptionCertificate)
     {
         var services = builder.Services;
@@ -32,6 +19,7 @@ internal static class IssuerApplication
         services.AddSingleton(TimeProvider.System);
         services.AddHttpContextAccessor();
         services.AddHealthChecks();
+        services.AddControllers(options => options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true);
 
         builder.Logging.AddFilter("OpenIddict", LogLevel.Warning);
         builder.Logging.AddFilter("Microsoft.AspNetCore.Hosting.Diagnostics", LogLevel.Warning);
@@ -46,8 +34,7 @@ internal static class IssuerApplication
         }
 
         AddBrowserServices(services, settings, encryptionCertificate);
-        AddApplicationServices(services);
-        services.AddIdentityServerPersistence().AddServer(options =>
+        oidc.AddServer(options =>
         {
             options.SetIssuer(new Uri(settings.Issuer))
                 .SetAuthorizationEndpointUris("/connect/authorize")
@@ -104,28 +91,6 @@ internal static class IssuerApplication
             options.Cookie.SameSite = SameSiteMode.Strict;
         });
 
-        services.AddSingleton<IConnectionMultiplexer>(_ =>
-        {
-            var connection = ConfigurationOptions.Parse(settings.Redis);
-            connection.AbortOnConnectFail = false;
-            connection.BacklogPolicy = BacklogPolicy.FailFast;
-            return ConnectionMultiplexer.Connect(connection);
-        });
-        services.AddSingleton(Options.Create(new RedisAuthorizationOptions { Namespace = settings.Deployment }));
-        services.AddSingleton<ISharedAuthorizationState, RedisAuthorizationState>();
         services.AddSingleton<BrowserFlowProtection>();
-    }
-
-    private static void AddApplicationServices(IServiceCollection services)
-    {
-        services.AddScoped<TenantDiscovery>();
-        services.AddScoped<IPasswordHasher<TenantUser>, PasswordHasher<TenantUser>>();
-        services.AddScoped<ICredentialVerifier, IdentityCredentialVerifier>();
-        services.AddScoped<LocalCredentials>();
-        services.AddScoped<RegistrationPermission>();
-        services.AddScoped<RegisterClient>();
-        services.AddScoped<BrowserAuthorization>();
-        services.AddScoped<AuditSubmissionService>();
-        services.AddSingleton<IAuditSink, StructuredAuditSink>();
     }
 }

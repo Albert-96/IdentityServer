@@ -22,6 +22,9 @@
       "path": "IdentityServer.slnx"
     },
     {
+      "path": "NuGet.Config"
+    },
+    {
       "path": "global.json"
     },
     {
@@ -88,6 +91,9 @@
       "path": "src/IdentityServer.Application/IdentityServer.Application.csproj"
     },
     {
+      "path": "src/IdentityServer.Application/ServiceRegistration.cs"
+    },
+    {
       "path": "src/IdentityServer.Application/Tenants/ITenantCatalog.cs"
     },
     {
@@ -133,6 +139,9 @@
       "path": "src/IdentityServer.Host/Properties/launchSettings.json"
     },
     {
+      "path": "src/IdentityServer.Host/U1/AdminClientController.cs"
+    },
+    {
       "path": "src/IdentityServer.Host/U1/AdminClientEndpoints.cs"
     },
     {
@@ -160,7 +169,16 @@
       "path": "src/IdentityServer.Host/U1/IssuerSettings.cs"
     },
     {
+      "path": "src/IdentityServer.Host/U1/IssuerUiController.cs"
+    },
+    {
+      "path": "src/IdentityServer.Host/U1/ProtocolController.cs"
+    },
+    {
       "path": "src/IdentityServer.Host/U1/ProtocolEndpoints.cs"
+    },
+    {
+      "path": "src/IdentityServer.Host/U1/SignInController.cs"
     },
     {
       "path": "src/IdentityServer.Host/U1/SignInEndpoints.cs"
@@ -227,6 +245,9 @@
     },
     {
       "path": "src/IdentityServer.Infrastructure/Persistence/TenantProtocolEntities.cs"
+    },
+    {
+      "path": "src/IdentityServer.Infrastructure/ServiceRegistration.cs"
     },
     {
       "path": "src/IdentityServer.Infrastructure/SharedState/RedisAuthorizationState.cs"
