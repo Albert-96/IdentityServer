@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace IdentityServer.Infrastructure.Persistence;
 
-public sealed class TenantDbContext(DbContextOptions<TenantDbContext> options, TenantBinding binding) : DbContext(options)
+public sealed partial class TenantDbContext(DbContextOptions<TenantDbContext> options, TenantBinding binding) : DbContext(options)
 {
     private Guid? CurrentTenantId => binding.TenantId;
 
@@ -22,6 +22,7 @@ public sealed class TenantDbContext(DbContextOptions<TenantDbContext> options, T
         modelBuilder.UseOpenIddict<TenantApplication, TenantGrant, TenantScope, TenantToken, Guid>();
         ConfigureApplicationModel(modelBuilder);
         ConfigureProtocolModel(modelBuilder);
+        ConfigureAccountModel(modelBuilder);
     }
 
     private void ConfigureApplicationModel(ModelBuilder model)
@@ -31,6 +32,11 @@ public sealed class TenantDbContext(DbContextOptions<TenantDbContext> options, T
         users.Property(user => user.Email).HasMaxLength(254);
         users.Property(user => user.UserName).HasMaxLength(254);
         users.Property(user => user.CredentialReference).HasMaxLength(1024);
+        users.Property<string>("NormalizedEmail").HasMaxLength(254)
+            .HasComputedColumnSql("UPPER(LTRIM(RTRIM([Email])))", stored: true);
+        users.Property(user => user.CredentialVersion).HasDefaultValue(0L);
+        users.Property(user => user.FailedCredentialAttempts).HasDefaultValue(0);
+        users.HasIndex(nameof(TenantUser.TenantId), "NormalizedEmail").IsUnique().HasFilter(null);
         users.HasIndex(user => new { user.TenantId, user.UserName }).IsUnique();
         users.HasQueryFilter(user => user.TenantId == CurrentTenantId);
 
@@ -77,6 +83,7 @@ public sealed class TenantDbContext(DbContextOptions<TenantDbContext> options, T
 
         var tokens = model.Entity<TenantToken>();
         tokens.HasIndex(token => new { token.TenantId, token.Subject });
+        tokens.HasIndex(token => new { token.TenantId, token.SessionId, token.CredentialVersion });
         tokens.HasOne(token => token.Application).WithMany(application => application.Tokens)
             .HasForeignKey(nameof(TenantToken.TenantId), "ApplicationId")
             .HasPrincipalKey(nameof(TenantApplication.TenantId), nameof(TenantApplication.Id));

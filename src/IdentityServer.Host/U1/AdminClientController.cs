@@ -78,7 +78,15 @@ public sealed class AdminClientController : ControllerBase
             return BrowserResponses.SignInDenied();
         }
 
-        var session = BrowserResponses.NewSession(tenant.TenantId, result.KnownActor!.Value, clock);
+        var policies = context.RequestServices.GetRequiredService<AccountPolicies>();
+        if (policies.RequiredAssurance(tenant.TenantId, null) > IdentityServer.Domain.Authorization.AuthenticationAssurance.Primary)
+        {
+            return BrowserResponses.SignInDenied();
+        }
+
+        var session = context.RequestServices.GetRequiredService<AccountSessions>().Mint(
+            new(tenant.TenantId, result.KnownActor!.Value), IdentityServer.Domain.Authorization.AuthenticationAssurance.Primary,
+            result.CredentialVersion ?? 0);
         await state.StoreSessionAsync(session);
         await BrowserResponses.RememberSessionAsync(context, session);
         return Results.Ok(new { organization = tenant.DisplayName });

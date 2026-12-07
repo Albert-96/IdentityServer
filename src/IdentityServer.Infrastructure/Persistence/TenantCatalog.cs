@@ -21,12 +21,13 @@ public sealed class TenantCatalog(CatalogDbContext database) : ITenantCatalog
                select tenant).Take(2).ToListAsync(cancellationToken);
 }
 
-public sealed class TenantRoute(ITenantCatalog catalog, IConfiguration configuration, TenantBinding binding)
+public sealed class TenantRoute(ITenantCatalog catalog, IConfiguration configuration, TenantBinding binding, ITenantAdmissionGate? admission = null)
 {
     public async Task<TenantRecord?> BindActiveAsync(Guid tenantId, CancellationToken cancellationToken)
     {
         var tenant = await catalog.FindByIdAsync(tenantId, cancellationToken);
-        if (tenant is null || tenant.Status != TenantStatus.Active)
+        if (tenant is null || tenant.Status != TenantStatus.Active ||
+            admission is not null && !await admission.CanAdmitAsync(tenantId, cancellationToken))
         {
             return null;
         }

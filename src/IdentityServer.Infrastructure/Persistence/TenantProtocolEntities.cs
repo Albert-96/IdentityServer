@@ -22,6 +22,8 @@ public sealed class TenantGrant : OpenIddictEntityFrameworkCoreAuthorization<Gui
 public sealed class TenantToken : OpenIddictEntityFrameworkCoreToken<Guid, TenantApplication, TenantGrant>, ITenantProtocolEntity
 {
     public Guid TenantId { get; set; }
+    public Guid? SessionId { get; set; }
+    public long? CredentialVersion { get; set; }
 }
 
 public sealed class TenantScope : OpenIddictEntityFrameworkCoreScope<Guid>, ITenantProtocolEntity

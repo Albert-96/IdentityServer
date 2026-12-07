@@ -18,7 +18,9 @@ public sealed class TenantPersistenceTests(SqlFixture fixture) : IClassFixture<S
         var tenantDatabase = scope.ServiceProvider.GetRequiredService<TenantDbContext>();
 
         Assert.Single(await catalog.Database.GetAppliedMigrationsAsync());
-        Assert.Single(await tenantDatabase.Database.GetAppliedMigrationsAsync());
+        Assert.Collection(await tenantDatabase.Database.GetAppliedMigrationsAsync(),
+            migration => Assert.EndsWith("_InitialTenant", migration),
+            migration => Assert.EndsWith("_Accounts", migration));
         Assert.Empty(await catalog.Database.GetPendingMigrationsAsync());
         Assert.Empty(await tenantDatabase.Database.GetPendingMigrationsAsync());
 

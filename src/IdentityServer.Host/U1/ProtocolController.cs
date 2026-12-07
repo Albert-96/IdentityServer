@@ -4,6 +4,8 @@ using IdentityServer.Application.ClientRegistry;
 using IdentityServer.Application.Identity;
 using IdentityServer.Domain.Authorization;
 using IdentityServer.Domain.Identity;
+using IdentityServer.Host.U2;
+using IdentityServer.Infrastructure.Persistence;
 using Microsoft.AspNetCore;
 using Microsoft.AspNetCore.Authentication;
 using OpenIddict.Abstractions;
@@ -22,15 +24,22 @@ public sealed class ProtocolController : ControllerBase
         [FromServices] ISharedAuthorizationState state,
         [FromServices] TimeProvider clock,
         [FromServices] BrowserAuthorization authorization,
-        [FromServices] ITenantAccounts accounts,
         [FromServices] IClientRegistry clients)
     {
         var context = HttpContext;
         if (context.Items[BrowserFlowMiddleware.RequestItem] is not BrowserAuthorizationRequest request ||
-            request.TenantId is not { } tenantId || request.UserId is not { } user ||
-            !await IsActiveMemberAsync(accounts, tenantId, user, context.RequestAborted) ||
+            request.TenantId is not { } tenantId || request.UserId is not { } user || request.SessionId is not { } sessionId ||
+            await state.GetSessionAsync(tenantId, sessionId) is not { } session ||
+            !await AllowsAuthorizationAsync(context, request, session) ||
+            request.MaximumAge is { } allowedAge && allowedAge > TimeSpan.Zero &&
+                !context.RequestServices.GetRequiredService<AccountSessions>().Satisfies(session, request.RequestedAssurance, allowedAge) ||
             await authorization.MatchClientAsync(tenantId, request, context.RequestAborted) is not { } client ||
             client.ApplicationId != request.ApplicationId)
+        {
+            return Reject(Errors.AccessDenied);
+        }
+
+        if (!await ConsentActiveAsync(context, request, session, client))
         {
             return Reject(Errors.AccessDenied);
         }
@@ -53,10 +62,27 @@ public sealed class ProtocolController : ControllerBase
         identity.AddClaim(new Claim(IssuerClaims.Tenant, tenantId.ToString()));
         identity.AddClaim(new Claim(IssuerClaims.Session, request.SessionId!.Value.ToString()));
         identity.AddClaim(new Claim(IssuerClaims.Flow, request.RequestId.ToString()));
+        if (session.AuthenticatedAt is { } authenticatedAt)
+        {
+            identity.AddClaim(new Claim(Claims.AuthenticationTime, authenticatedAt.ToUnixTimeSeconds()
+                .ToString(System.Globalization.CultureInfo.InvariantCulture), ClaimValueTypes.Integer64));
+        }
+
         var principal = new ClaimsPrincipal(identity)
             .SetScopes(request.Scopes)
             .SetResources(audiences.Values.Distinct(StringComparer.Ordinal))
-            .SetDestinations(claim => claim.Type == IssuerClaims.Tenant ? [Destinations.AccessToken, Destinations.IdentityToken] : []);
+            .SetDestinations(claim => claim.Type switch
+            {
+                IssuerClaims.Tenant => [Destinations.AccessToken, Destinations.IdentityToken],
+                IssuerClaims.Session or Claims.AuthenticationTime => [Destinations.IdentityToken],
+                _ => [],
+            });
+        if (!AccountBrowserSignIn.IsExempt(request, client, context.RequestServices.GetRequiredService<IssuerSettings>()))
+        {
+            principal.SetAuthorizationId(request.RequestId.ToString());
+        }
+
+        context.RequestServices.GetRequiredService<TenantSessionBinding>().Bind(session);
 
         return Results.SignIn(principal, authenticationScheme: OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);
     }
@@ -66,7 +92,6 @@ public sealed class ProtocolController : ControllerBase
         [FromServices] ISharedAuthorizationState state,
         [FromServices] TimeProvider clock,
         [FromServices] BrowserAuthorization authorization,
-        [FromServices] ITenantAccounts accounts,
         [FromServices] IClientRegistry clients)
     {
         var context = HttpContext;
@@ -80,13 +105,13 @@ public sealed class ProtocolController : ControllerBase
             await state.GetSessionAsync(tenantId, sessionId) is not { } session ||
             !BrowserAuthorization.IsBoundToSession(request, session, clock.GetUtcNow()) ||
             !string.Equals(request.ClientId, exchange.ClientId, StringComparison.Ordinal) ||
-            !await IsActiveMemberAsync(accounts, tenantId, user, context.RequestAborted))
+            !await AllowsAuthorizationAsync(context, request, session))
         {
             return Reject(Errors.InvalidGrant);
         }
 
         if (await authorization.MatchClientAsync(tenantId, request, context.RequestAborted) is not { } client ||
-            request.ApplicationId != client.ApplicationId)
+            request.ApplicationId != client.ApplicationId || !await ConsentActiveAsync(context, request, session, client))
         {
             return Reject(Errors.InvalidGrant);
         }
@@ -98,14 +123,29 @@ public sealed class ProtocolController : ControllerBase
             return Reject(Errors.InvalidGrant);
         }
 
+        context.RequestServices.GetRequiredService<TenantSessionBinding>().Bind(session);
         principal.SetResources(audiences.Values.Distinct(StringComparer.Ordinal));
         return Results.SignIn(principal, authenticationScheme: OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);
     }
 
-    private static async Task<bool> IsActiveMemberAsync(
-        ITenantAccounts accounts, Guid tenantId, Guid userId, CancellationToken cancellationToken) =>
-        await accounts.FindByIdAsync(tenantId, userId, cancellationToken) is
-            { Status: UserStatus.Active, AccountKind: AccountKind.Human } user && user.TenantId == tenantId;
+    private static async Task<bool> AllowsAuthorizationAsync(HttpContext context, BrowserAuthorizationRequest request, SharedSession session)
+    {
+        var services = context.RequestServices;
+        var sessions = services.GetRequiredService<AccountSessions>();
+        return BrowserAuthorization.IsBoundToSession(request, session, services.GetRequiredService<TimeProvider>().GetUtcNow()) &&
+            sessions.Satisfies(session, AccountBrowserSignIn.Required(services.GetRequiredService<AccountPolicies>(), request), null) &&
+            await sessions.IsCurrentAsync(session, context.RequestAborted);
+    }
+
+    private static Task<bool> ConsentActiveAsync(HttpContext context, BrowserAuthorizationRequest request,
+        SharedSession session, ClientPolicy client)
+    {
+        var services = context.RequestServices;
+        return AccountBrowserSignIn.IsExempt(request, client, services.GetRequiredService<IssuerSettings>())
+            ? Task.FromResult(true)
+            : services.GetRequiredService<IAccountAuthorizationStore>().IsGrantActiveAsync(new(new(session.TenantId, session.UserId),
+                client.ApplicationId, request.RequestId, request.Scopes), context.RequestAborted);
+    }
 
     private static IResult Reject(string error) =>
         Results.Forbid(new AuthenticationProperties(new Dictionary<string, string?>

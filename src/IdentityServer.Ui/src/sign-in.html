@@ -1,6 +1,9 @@
+@if (account) {
+  <account-experience />
+} @else {
 <main class="page">
   <section class="card" aria-labelledby="screen-title" [attr.aria-busy]="pending">
-    <h1 id="screen-title">{{ heading }}</h1>
+    <h1 id="screen-title" #stepHeading tabindex="-1">{{ heading }}</h1>
     @if (admin && organization) { <p class="context">{{ organization }}</p> }
     @if (error) {
       <div #errorSummary class="error-summary" role="alert" tabindex="-1" data-testid="form-error-summary">
@@ -72,6 +75,28 @@
         <p-button label="Allow" (onClick)="consent(true)" [disabled]="pending" data-testid="consent-approve"></p-button>
         <p-button label="Deny" [text]="true" (onClick)="consent(false)" [disabled]="pending" data-testid="consent-deny"></p-button>
       </div>
+    } @else if (available && stage === 'secondFactor') {
+      <form (ngSubmit)="submitFactor()" data-testid="signin-factor-form">
+        <div class="field">
+          <label for="factor-method">Verification method</label>
+          <select id="factor-method" name="factorMethod" [(ngModel)]="factorMethod" data-testid="signin-factor-method">
+            <option value="totp">Authenticator app</option>
+            <option value="recovery">Recovery code</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="factor-code">Verification code</label>
+          <input pInputText id="factor-code" name="factorCode" [(ngModel)]="factorCode" autocomplete="one-time-code"
+            [attr.inputmode]="factorMethod === 'totp' ? 'numeric' : 'text'" data-testid="signin-factor-code" required>
+        </div>
+        <div class="actions">
+          <p-button type="submit" label="Verify" [disabled]="pending" data-testid="signin-factor-submit"></p-button>
+          @if (canUsePasskey) {
+            <p-button type="button" label="Use a passkey" (onClick)="signInWithPasskey()" [disabled]="pending"
+              [text]="true" data-testid="signin-factor-passkey"></p-button>
+          }
+        </div>
+      </form>
     } @else if (available && (admin || stage === 'credentials')) {
       <form (ngSubmit)="submitCredentials()" novalidate data-testid="credentials-form">
         @if (admin) {
@@ -105,6 +130,21 @@
           }
         </div>
       </form>
+      @if (!admin) {
+        <div class="actions account-links">
+          @if (canUsePasskey) {
+            <p-button label="Use a passkey" (onClick)="signInWithPasskey()" [disabled]="pending"
+              [text]="true" data-testid="signin-passkey"></p-button>
+          }
+          @for (provider of providers; track provider.id) {
+            <p-button [label]="'Continue with ' + provider.name" (onClick)="signInWithProvider(provider.id)"
+              [disabled]="pending" [text]="true" data-testid="signin-provider"></p-button>
+          }
+          @if (tenantId) {
+            <a [href]="'/account/action?tenant=' + tenantId" data-testid="signin-recovery-link">Forgot your password?</a>
+          }
+        </div>
+      }
     } @else if (available && stage === 'organization') {
       <form (ngSubmit)="discover(true)" novalidate data-testid="organization-form">
         <div class="field">
@@ -136,3 +176,4 @@
     }
   </section>
 </main>
+}

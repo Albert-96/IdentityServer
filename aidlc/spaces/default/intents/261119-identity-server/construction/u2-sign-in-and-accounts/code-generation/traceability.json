@@ -1,0 +1,320 @@
+{
+  "stage": "code-generation",
+  "unit": "u2-sign-in-and-accounts",
+  "upstream_ids": [
+    "AC2.2.1",
+    "AC2.3.1",
+    "AC2.3.2",
+    "AC2.3.3",
+    "AC2.3.4",
+    "AC2.3.5",
+    "AC2.4.1",
+    "AC2.5.1",
+    "AC3.1.1",
+    "AC3.2.1",
+    "AC3.3.1",
+    "AC3.4.1",
+    "AC3.4.2",
+    "AC3.4.3",
+    "AC3.4.4",
+    "AC3.4.5",
+    "AC3.5.1",
+    "AC5.5.1",
+    "AC5.5.2",
+    "AC5.5.3",
+    "AC5.5.4",
+    "NFR2.1",
+    "NFR2.2",
+    "NFR1.1",
+    "NFR1.2",
+    "NFR1.3",
+    "NFR6.1",
+    "NFR6.2",
+    "NFR3.1",
+    "NFR3.2",
+    "NFR4.1",
+    "NFR3.3",
+    "NFR3.4",
+    "NFR3.5",
+    "NFR9.1",
+    "BR1.1",
+    "BR1.2",
+    "BR1.3",
+    "BR1.4",
+    "BR1.5",
+    "BR1.6",
+    "BR2.1",
+    "BR2.2",
+    "BR2.3",
+    "BR2.4",
+    "BR2.5",
+    "BR3.1",
+    "BR3.2",
+    "BR3.3",
+    "BR3.4",
+    "BR4.1",
+    "BR5.1"
+  ],
+  "coverage": [
+    {
+      "id": "AC2.2.1",
+      "status": "OK",
+      "target": "tests/IdentityServer.U2.Tests/LocalCredentialTests.cs"
+    },
+    {
+      "id": "AC2.3.1",
+      "status": "OK",
+      "target": "tests/IdentityServer.U2.Tests/AuthenticatorAndAssuranceTests.cs"
+    },
+    {
+      "id": "AC2.3.2",
+      "status": "OK",
+      "target": "tests/IdentityServer.U2.Tests/AuthenticatorAndAssuranceTests.cs"
+    },
+    {
+      "id": "AC2.3.3",
+      "status": "OK",
+      "target": "tests/IdentityServer.U2.BrowserTests/AccountJourneyTests.cs"
+    },
+    {
+      "id": "AC2.3.4",
+      "status": "OK",
+      "target": "src/IdentityServer.Application/Authorization/AccountSessions.cs"
+    },
+    {
+      "id": "AC2.3.5",
+      "status": "OK",
+      "target": "src/IdentityServer.Application/Authorization/AccountSessions.cs"
+    },
+    {
+      "id": "AC2.4.1",
+      "status": "OK",
+      "target": "tests/IdentityServer.U2.BrowserTests/AccountJourneyTests.cs"
+    },
+    {
+      "id": "AC2.5.1",
+      "status": "OK",
+      "target": "src/IdentityServer.Ui/src/account-experience.html"
+    },
+    {
+      "id": "AC3.1.1",
+      "status": "OK",
+      "target": "tests/IdentityServer.U2.BrowserTests/AccountJourneyTests.cs"
+    },
+    {
+      "id": "AC3.2.1",
+      "status": "Deferred",
+      "target": "Public self-registration remains deferred."
+    },
+    {
+      "id": "AC3.3.1",
+      "status": "OK",
+      "target": "tests/IdentityServer.U2.Tests/AccountRecoveryTests.cs"
+    },
+    {
+      "id": "AC3.4.1",
+      "status": "OK",
+      "target": "tests/IdentityServer.U2.Tests/ConsentAndSessionTests.cs"
+    },
+    {
+      "id": "AC3.4.2",
+      "status": "OK",
+      "target": "src/IdentityServer.Infrastructure/Persistence/AccountAuthorizationStore.cs"
+    },
+    {
+      "id": "AC3.4.3",
+      "status": "OK",
+      "target": "src/IdentityServer.Host/U2/AccountLogoutController.cs"
+    },
+    {
+      "id": "AC3.4.4",
+      "status": "Deferred",
+      "target": "Opaque-token behavior is owned by U3. Existing offline JWT expiry is preserved."
+    },
+    {
+      "id": "AC3.4.5",
+      "status": "OK",
+      "target": "src/IdentityServer.Application/Authorization/AccountSessions.cs"
+    },
+    {
+      "id": "AC3.5.1",
+      "status": "OK",
+      "target": "tests/IdentityServer.U2.IntegrationTests/PrivacyAndRestoreTests.cs"
+    },
+    {
+      "id": "AC5.5.1",
+      "status": "OK",
+      "target": "tests/IdentityServer.U2.Tests/AccountAuditTests.cs"
+    },
+    {
+      "id": "AC5.5.2",
+      "status": "Deferred",
+      "target": "Collector recovery and storage protection are owned by U5."
+    },
+    {
+      "id": "AC5.5.3",
+      "status": "OK",
+      "target": "tests/IdentityServer.U2.Tests/AccountAuditTests.cs"
+    },
+    {
+      "id": "AC5.5.4",
+      "status": "Deferred",
+      "target": "Platform-wide and delegated support actions are owned by U4 and U5."
+    },
+    {
+      "id": "NFR2.1",
+      "status": "Deferred",
+      "target": "Expected-peak interactive timing is pending release benchmarking."
+    },
+    {
+      "id": "NFR2.2",
+      "status": "Deferred",
+      "target": "Expected-peak token latency is pending release benchmarking."
+    },
+    {
+      "id": "NFR1.1",
+      "status": "OK",
+      "target": "src/IdentityServer.Host/U2/AccountCsrfAttribute.cs"
+    },
+    {
+      "id": "NFR1.2",
+      "status": "OK",
+      "target": "src/IdentityServer.Infrastructure/Persistence/TenantAccountActivation.cs"
+    },
+    {
+      "id": "NFR1.3",
+      "status": "OK",
+      "target": "src/IdentityServer.Infrastructure/Persistence/AccountAuthorizationStore.cs"
+    },
+    {
+      "id": "NFR6.1",
+      "status": "OK",
+      "target": "tests/IdentityServer.U2.IntegrationTests/PrivacyStorageTests.cs"
+    },
+    {
+      "id": "NFR6.2",
+      "status": "OK",
+      "target": "tests/IdentityServer.U2.IntegrationTests/PrivacyAndRestoreTests.cs"
+    },
+    {
+      "id": "NFR3.1",
+      "status": "Deferred",
+      "target": "Release capacity has not been measured at the approved peak."
+    },
+    {
+      "id": "NFR3.2",
+      "status": "OK",
+      "target": "src/IdentityServer.Infrastructure/Persistence/TenantAccountStore.cs"
+    },
+    {
+      "id": "NFR4.1",
+      "status": "OK",
+      "target": "src/IdentityServer.Infrastructure/SharedState/RedisAuthorizationState.cs"
+    },
+    {
+      "id": "NFR3.3",
+      "status": "Deferred",
+      "target": "Release availability and physical disaster recovery rehearsal remain pending."
+    },
+    {
+      "id": "NFR3.4",
+      "status": "OK",
+      "target": "tests/IdentityServer.U2.IntegrationTests/CredentialRolloutTests.cs"
+    },
+    {
+      "id": "NFR3.5",
+      "status": "OK",
+      "target": "src/IdentityServer.Host/U2/AccountMaintenanceWorker.cs"
+    },
+    {
+      "id": "NFR9.1",
+      "status": "OK",
+      "target": "src/IdentityServer.Infrastructure/Persistence/Migrations/Tenant/20261205113327_Accounts.cs"
+    },
+    {
+      "id": "BR1.1",
+      "status": "OK",
+      "target": "src/IdentityServer.Application/Identity/LocalCredentials.cs"
+    },
+    {
+      "id": "BR1.2",
+      "status": "OK",
+      "target": "src/IdentityServer.Application/Identity/AccountFactors.cs"
+    },
+    {
+      "id": "BR1.3",
+      "status": "OK",
+      "target": "src/IdentityServer.Application/Identity/AccountFactors.cs"
+    },
+    {
+      "id": "BR1.4",
+      "status": "OK",
+      "target": "src/IdentityServer.Application/Identity/AccountPasskeys.cs"
+    },
+    {
+      "id": "BR1.5",
+      "status": "OK",
+      "target": "src/IdentityServer.Application/Authorization/AccountSessions.cs"
+    },
+    {
+      "id": "BR1.6",
+      "status": "OK",
+      "target": "src/IdentityServer.Application/Identity/AccountFederation.cs"
+    },
+    {
+      "id": "BR2.1",
+      "status": "OK",
+      "target": "src/IdentityServer.Infrastructure/Persistence/TenantAccountActivation.cs"
+    },
+    {
+      "id": "BR2.2",
+      "status": "OK",
+      "target": "src/IdentityServer.Application/Identity/AccountRecovery.cs"
+    },
+    {
+      "id": "BR2.3",
+      "status": "OK",
+      "target": "src/IdentityServer.Application/Identity/AccountRecovery.cs"
+    },
+    {
+      "id": "BR2.4",
+      "status": "OK",
+      "target": "src/IdentityServer.Host/U2/AccountController.cs"
+    },
+    {
+      "id": "BR2.5",
+      "status": "OK",
+      "target": "src/IdentityServer.Host/U2/AccountMessageDelivery.cs"
+    },
+    {
+      "id": "BR3.1",
+      "status": "OK",
+      "target": "src/IdentityServer.Application/Authorization/AccountConsentService.cs"
+    },
+    {
+      "id": "BR3.2",
+      "status": "OK",
+      "target": "src/IdentityServer.Infrastructure/Persistence/AccountAuthorizationStore.cs"
+    },
+    {
+      "id": "BR3.3",
+      "status": "OK",
+      "target": "src/IdentityServer.Host/U2/AccountLogoutController.cs"
+    },
+    {
+      "id": "BR3.4",
+      "status": "OK",
+      "target": "src/IdentityServer.Infrastructure/Persistence/AccountAuthorizationStore.cs"
+    },
+    {
+      "id": "BR4.1",
+      "status": "OK",
+      "target": "src/IdentityServer.Application/Identity/AccountPrivacy.cs"
+    },
+    {
+      "id": "BR5.1",
+      "status": "OK",
+      "target": "src/IdentityServer.Application/Audit/AccountAudit.cs"
+    }
+  ]
+}

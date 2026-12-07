@@ -7,9 +7,13 @@ public interface ICredentialVerifier
     bool Verify(TenantUser? user, string credential);
 }
 
-public sealed record CredentialDecision(bool Authenticated, Guid? KnownActor);
+public sealed record CredentialDecision(bool Authenticated, Guid? KnownActor)
+{
+    public long? CredentialVersion { get; init; }
+}
 
-public sealed class LocalCredentials(ITenantAccounts accounts, ICredentialVerifier verifier)
+public sealed class LocalCredentials(ITenantAccounts accounts, ICredentialVerifier verifier,
+    IAccountAuthenticationStore? store = null, AccountPolicies? policies = null, TimeProvider? clock = null)
 {
     public async Task<CredentialDecision> CheckAsync(
         Guid tenantId, string? email, string? password, CancellationToken cancellationToken)
@@ -19,11 +23,22 @@ public sealed class LocalCredentials(ITenantAccounts accounts, ICredentialVerifi
             return new CredentialDecision(false, null);
         }
 
-        var user = await accounts.FindByNameAsync(tenantId, email.Trim().ToUpperInvariant(), cancellationToken);
+        var user = await accounts.FindByEmailAsync(tenantId, email.Trim().ToUpperInvariant(), cancellationToken);
         var sameTenant = user?.TenantId == tenantId;
-        // Check the dummy verifier for unknown accounts and never verify another tenant's credential.
-        var valid = verifier.Verify(sameTenant ? user : null, password);
-        var authorized = sameTenant && user?.Status == UserStatus.Active && user.AccountKind == AccountKind.Human && valid;
-        return new CredentialDecision(authorized, sameTenant ? user?.UserId : null);
+        var now = (clock ?? TimeProvider.System).GetUtcNow();
+        var eligible = sameTenant && user is { Status: UserStatus.Active, AccountKind: AccountKind.Human,
+            CredentialReference.Length: > 0 } && (user.LockoutUntil is null || user.LockoutUntil <= now);
+        var valid = verifier.Verify(eligible ? user : null, password);
+        if (!eligible)
+        {
+            return new CredentialDecision(false, sameTenant ? user?.UserId : null);
+        }
+
+        var policy = policies?.Resolve(tenantId) ?? AccountPolicy.Default;
+        var recorded = store is null || await store.RecordPasswordAttemptAsync(user!, now, valid, policy.MaximumFailures,
+            policy.LockoutDuration, cancellationToken);
+        return valid && recorded
+            ? new CredentialDecision(true, user!.UserId) { CredentialVersion = user.CredentialVersion }
+            : new CredentialDecision(false, user!.UserId);
     }
 }

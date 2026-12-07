@@ -9,7 +9,8 @@ internal sealed class LocalProcess : IDisposable
     private readonly Process process;
     private readonly ConcurrentQueue<string> diagnostics = new();
 
-    public LocalProcess(string directory, string assembly, string url, IReadOnlyDictionary<string, string> environment)
+    public LocalProcess(string directory, string assembly, string url, IReadOnlyDictionary<string, string> environment,
+        string? argument = null)
     {
         if (!File.Exists(assembly))
         {
@@ -22,6 +23,10 @@ internal sealed class LocalProcess : IDisposable
             RedirectStandardOutput = true, RedirectStandardError = true,
         };
         options.ArgumentList.Add(assembly);
+        if (argument is not null)
+        {
+            options.ArgumentList.Add(argument);
+        }
         options.Environment["ASPNETCORE_URLS"] = url;
         options.Environment["ASPNETCORE_ENVIRONMENT"] = "Development";
         foreach (var (name, value) in environment)
@@ -34,6 +39,13 @@ internal sealed class LocalProcess : IDisposable
         process.ErrorDataReceived += (_, eventArgs) => Capture(eventArgs.Data);
         process.BeginOutputReadLine();
         process.BeginErrorReadLine();
+    }
+
+    public async Task<int> WaitForExitAsync()
+    {
+        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+        await process.WaitForExitAsync(deadline.Token);
+        return process.ExitCode;
     }
 
     public async Task WaitForReadyAsync(Uri uri, HttpStatusCode expected, string? host = null)

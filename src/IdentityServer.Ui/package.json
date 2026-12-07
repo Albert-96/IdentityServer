@@ -4,7 +4,8 @@
   "private": true,
   "scripts": {
     "build": "ng build",
-    "test:u1": "ng test --watch=false"
+    "test:u1": "ng test --watch=false --include=src/browser-sign-in.u1.spec.ts",
+    "test:u2": "ng test --watch=false --include=src/browser-accounts.u2.spec.ts"
   },
   "dependencies": {
     "@angular/common": "21.2.0",

@@ -1,9 +1,12 @@
 using IdentityServer.Application.Authorization;
 using IdentityServer.Application.ClientRegistry;
+using IdentityServer.Application.Identity;
 using IdentityServer.Application.Tenants;
 using IdentityServer.Domain.Authorization;
+using IdentityServer.Host.U2;
 using IdentityServer.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.WebUtilities;
 
 namespace IdentityServer.Host.U1;
 
@@ -51,13 +54,64 @@ internal sealed class BrowserFlowMiddleware(RequestDelegate next)
         }
 
         request = await TryHonorHintAsync(context, request, SingleValue(query, "tenant_hint", 63));
+        var repeat = await TryReuseSessionAsync(context, request, state, clock);
+        request = repeat.Request;
+        if (request.Passive && (repeat.Client is null || request.SessionId is null ||
+            !AccountBrowserSignIn.IsExempt(request, repeat.Client, context.RequestServices.GetRequiredService<IssuerSettings>())))
+        {
+            if (repeat.Client is null)
+            {
+                context.Response.StatusCode = StatusCodes.Status400BadRequest;
+                return;
+            }
+
+            var error = request.SessionId is null ? "login_required" : "consent_required";
+            context.Response.Redirect(QueryHelpers.AddQueryString(request.RedirectUri,
+                new Dictionary<string, string?> { ["error"] = error, ["state"] = request.State }));
+            return;
+        }
+
         if (!await state.CreateRequestAsync(request))
         {
             throw new SharedStateUnavailableException();
         }
 
         protection.SetCorrelation(context, request.RequestId, RequestLifetime);
+        if (request.Passive && request.SessionId is { } sessionId)
+        {
+            context.Response.Redirect(QueryHelpers.AddQueryString("/connect/authorize", new Dictionary<string, string?>
+            {
+                ["flow"] = request.RequestId.ToString("N"), ["proof"] = protection.AuthorizeContinuation(request.RequestId, sessionId),
+            }));
+            return;
+        }
+
         context.Response.Redirect($"/signin?flow={request.RequestId:N}");
+    }
+
+    private static async Task<(BrowserAuthorizationRequest Request, ClientPolicy? Client)> TryReuseSessionAsync(
+        HttpContext context, BrowserAuthorizationRequest request, ISharedAuthorizationState state, TimeProvider clock)
+    {
+        var services = context.RequestServices;
+        var cancellationToken = context.RequestAborted;
+        var session = !request.RequireLogin && request.MaximumAge != TimeSpan.Zero
+            ? await BrowserResponses.SignedInSessionAsync(context, state, clock) : null;
+        var tenant = request.TenantId ?? session?.TenantId;
+        if (tenant is null || await services.GetRequiredService<BrowserAuthorization>()
+            .MatchClientAsync(tenant.Value, request, cancellationToken) is not { } client)
+        {
+            return (request, null);
+        }
+
+        request = request with { TenantId = tenant, ApplicationId = client.ApplicationId };
+        var policies = services.GetRequiredService<AccountPolicies>();
+        if (session is null || session.TenantId != tenant ||
+            !services.GetRequiredService<AccountSessions>().Satisfies(session, AccountBrowserSignIn.Required(policies, request), request.MaximumAge))
+        {
+            return (request, client);
+        }
+
+        return (request with { UserId = session.UserId, SessionId = session.SessionId }, client);
     }
 
     private async Task ContinueAsync(
@@ -80,7 +134,8 @@ internal sealed class BrowserFlowMiddleware(RequestDelegate next)
             cookieTenant != tenantId || cookieSession != sessionId || request.UserId != user ||
             await state.GetSessionAsync(tenantId, sessionId) is not { } session ||
             !BrowserAuthorization.IsBoundToSession(request, session, clock.GetUtcNow()) ||
-            await context.RequestServices.GetRequiredService<TenantRoute>().BindActiveAsync(tenantId, context.RequestAborted) is null)
+            await context.RequestServices.GetRequiredService<TenantRoute>().BindActiveAsync(tenantId, context.RequestAborted) is null ||
+            !await context.RequestServices.GetRequiredService<AccountSessions>().IsCurrentAsync(session, context.RequestAborted))
         {
             context.Response.StatusCode = StatusCodes.Status401Unauthorized;
             return;
@@ -124,8 +179,44 @@ internal sealed class BrowserFlowMiddleware(RequestDelegate next)
             return false;
         }
 
+        var prompts = SingleValue(query, "prompt", 32)?.Split(' ', StringSplitOptions.RemoveEmptyEntries) ?? [];
+        if (prompts.Any(value => value is not ("none" or "login" or "consent")) ||
+            prompts.Contains("none") && prompts.Length != 1 ||
+            query.ContainsKey("prompt") && prompts.Length == 0)
+        {
+            return false;
+        }
+
+        TimeSpan? maxAge = null;
+        if (query.ContainsKey("max_age"))
+        {
+            var input = SingleValue(query, "max_age", 10);
+            if (input is null || !input.All(char.IsAsciiDigit) || !int.TryParse(input, out var seconds))
+            {
+                return false;
+            }
+
+            maxAge = TimeSpan.FromSeconds(seconds);
+        }
+
+        var acr = SingleValue(query, "acr_values", 100);
+        var assurance = acr switch
+        {
+            "urn:identityserver:assurance:mfa" => AuthenticationAssurance.MultiFactor,
+            "urn:identityserver:assurance:primary" => AuthenticationAssurance.Primary,
+            _ => AuthenticationAssurance.Unknown,
+        };
+        if (query.ContainsKey("acr_values") && assurance == AuthenticationAssurance.Unknown)
+        {
+            return false;
+        }
+
         request = new(Guid.NewGuid(), clientId, uri, challenge, scopes,
-            SingleValue(query, "state", 4096), SingleValue(query, "nonce", 512), expiry);
+            SingleValue(query, "state", 4096), SingleValue(query, "nonce", 512), expiry)
+        {
+            Passive = prompts.Contains("none"), RequireLogin = prompts.Contains("login"), RequireConsent = prompts.Contains("consent"),
+            MaximumAge = maxAge, RequestedAssurance = assurance,
+        };
         return true;
     }
 

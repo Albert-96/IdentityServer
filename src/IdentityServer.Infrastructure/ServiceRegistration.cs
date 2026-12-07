@@ -28,7 +28,9 @@ public static class ServiceRegistration
             return ConnectionMultiplexer.Connect(connection);
         });
         services.AddSingleton(Options.Create(new RedisAuthorizationOptions { Namespace = deployment }));
-        services.AddSingleton<ISharedAuthorizationState, RedisAuthorizationState>();
+        services.AddSingleton<RedisAuthorizationState>();
+        services.AddSingleton<ISharedAuthorizationState>(provider => provider.GetRequiredService<RedisAuthorizationState>());
+        services.AddSingleton<IAccountSessionState>(provider => provider.GetRequiredService<RedisAuthorizationState>());
         return services.AddIdentityServerPersistence(catalogConnectionString);
     }
 }

@@ -37,4 +37,5 @@ small, .context { color: #40526a; }
 .registration-result label { display: block; margin-bottom: .5rem; }
 .registration-result input { font-family: ui-monospace, monospace; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.account-links { margin-block-start: 1rem; }
 :focus-visible { outline: 2px solid #164995; outline-offset: .15rem; }

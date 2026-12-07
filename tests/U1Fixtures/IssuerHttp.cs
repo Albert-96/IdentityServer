@@ -23,6 +23,12 @@ internal sealed class IssuerHttp : IDisposable
 
     public Task<HttpResponseMessage> GetAsync(string path) => client.GetAsync(path);
 
+    public async Task<HttpResponseMessage> PostFormAsync(string path, IReadOnlyDictionary<string, string> values)
+    {
+        using var content = new FormUrlEncodedContent(values);
+        return await client.PostAsync(path, content);
+    }
+
     public async Task<HttpResponseMessage> PostAsync(string path, object payload, string? csrfToken)
     {
         using var message = new HttpRequestMessage(HttpMethod.Post, path) { Content = JsonContent.Create(payload) };
@@ -41,7 +47,7 @@ internal sealed class IssuerHttp : IDisposable
         return content.RootElement.GetProperty("csrfToken").GetString()!;
     }
 
-    public async Task<string> RegisterAsync(LocalIssuer issuer, string clientId)
+    public async Task<string> RegisterAsync(LocalIssuer issuer, string clientId, string? postLogoutUri = null)
     {
         var token = await GetTokenAsync("/api/u1/admin/session");
         using var login = await PostAsync("/api/u1/admin/session",
@@ -53,7 +59,7 @@ internal sealed class IssuerHttp : IDisposable
             clientId,
             displayName = "U1 synthetic client",
             redirectUris = new[] { issuer.Callback },
-            postLogoutRedirectUris = Array.Empty<string>(),
+            postLogoutRedirectUris = postLogoutUri is null ? [] : new[] { postLogoutUri },
             grant = "authorization_code",
             scopes = new[] { "openid", issuer.Scope },
         }, token);

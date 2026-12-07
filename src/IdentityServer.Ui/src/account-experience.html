@@ -1,0 +1,204 @@
+<main class="page">
+  <section class="card account-card" aria-labelledby="account-title" [attr.aria-busy]="busy">
+    <h1 id="account-title">{{ title }}</h1>
+    @if (error) {
+      <div #alert tabindex="-1" role="alert" data-testid="account-error">
+        <p-message severity="error">{{ error }}</p-message>
+      </div>
+    }
+    @if (notice) { <p #status tabindex="-1" role="status" data-testid="account-status">{{ notice }}</p> }
+    @if (busy) { <p role="status">Please wait…</p> }
+
+    @if (invite) {
+      @if (state === 'ready') {
+        @if (providers.length) {
+          <div class="actions account-providers">
+            @for (provider of providers; track provider.id) {
+              <p-button [label]="'Continue with ' + provider.name" (onClick)="useProvider(provider.id)"
+                [disabled]="busy" data-testid="invite-federated-provider"></p-button>
+            }
+          </div>
+          <p>Use your organization’s sign-in if they manage your password.</p>
+        }
+        <form (ngSubmit)="activate()" data-testid="invite-password-form">
+          <div class="field">
+            <label for="invite-password">New password</label>
+            <input pInputText id="invite-password" type="password" autocomplete="new-password"
+              name="password" [(ngModel)]="password" data-testid="invite-password" required>
+          </div>
+          <p-button type="submit" label="Activate account" [disabled]="busy" data-testid="invite-activate"></p-button>
+        </form>
+      } @else if (state === 'complete' && !notice) {
+        <p role="status">Your account is ready. Return to your application to sign in.</p>
+      } @else if (state === 'unavailable') {
+        <p role="status">This invitation is unavailable. Contact your organization for another invitation.</p>
+      }
+    } @else if (actionPage) {
+      @if (confirmingEmail && state === 'ready') {
+        <p>Confirm that you control this email address.</p>
+        <p-button label="Confirm email address" (onClick)="confirmEmail()" [disabled]="busy"
+          data-testid="account-confirm-email"></p-button>
+      } @else if (state === 'start' && !busy) {
+        <form (ngSubmit)="requestReset()" data-testid="reset-request-form">
+          <div class="field">
+            <label for="reset-email">Email</label>
+            <input pInputText id="reset-email" type="email" name="email" autocomplete="username" [(ngModel)]="email"
+              data-testid="reset-email" required>
+          </div>
+          <p-button type="submit" label="Send reset instructions" [disabled]="busy" data-testid="reset-request"></p-button>
+        </form>
+      } @else if (state === 'verified') {
+        <form (ngSubmit)="completeReset()" data-testid="reset-password-form">
+          <div class="field">
+            <label for="reset-password">New password</label>
+            <input pInputText id="reset-password" type="password" name="password" autocomplete="new-password" [(ngModel)]="password"
+              data-testid="reset-password" required>
+          </div>
+          <p-button type="submit" label="Change password" [disabled]="busy" data-testid="reset-submit"></p-button>
+        </form>
+      } @else if (state === 'unavailable') {
+        <p role="status">This account action is unavailable. Ask your organization for a new link.</p>
+      }
+      @if (canCheckReset && state === 'pending') {
+        <p-button label="Check reset status" (onClick)="checkReset()" [disabled]="busy" data-testid="reset-check-status"></p-button>
+      }
+    } @else {
+      @if (account?.signedIn) {
+        <section class="account-section" aria-labelledby="profile-title">
+          <h2 id="profile-title">Email address</h2>
+          <p data-testid="account-current-email">{{ account?.email }}</p>
+          <form (ngSubmit)="changeEmail()" data-testid="account-email-form">
+            <div class="field">
+              <label for="new-email">New email</label>
+              <input pInputText id="new-email" type="email" autocomplete="email" name="email" [(ngModel)]="email"
+                data-testid="account-new-email" required>
+            </div>
+            <p-button type="submit" label="Request email change" [disabled]="busy" data-testid="account-email-change"></p-button>
+          </form>
+        </section>
+        <section class="account-section" aria-labelledby="methods-title">
+          <h2 id="methods-title">Sign-in methods</h2>
+          @if (account?.hasLocalCredential) {
+            <p><a [href]="resetUrl" data-testid="account-password-reset">Change your password</a></p>
+          }
+          @if (account?.methods?.length) {
+            <ul class="account-items">
+              @for (factor of account?.methods ?? []; track factor.authenticatorId) {
+                @if (factor.method !== 'RecoveryCode') {
+                  <li>
+                    <span>{{ factor.method === 'Totp' ? 'Authenticator app' : 'Passkey' }}</span>
+                    <p-button [label]="factor.method === 'Totp' ? 'Remove authenticator app' : 'Remove passkey'" [text]="true"
+                      (onClick)="removeFactor(factor.authenticatorId)" [disabled]="busy" data-testid="account-remove-factor"></p-button>
+                  </li>
+                }
+              }
+            </ul>
+          }
+          <div class="actions">
+            <p-button label="Add authenticator app" (onClick)="prepareTotp()" [disabled]="busy" data-testid="account-add-totp"></p-button>
+            @if (passkeys) {
+              <p-button label="Add passkey" (onClick)="addPasskey()" [disabled]="busy" data-testid="account-add-passkey"></p-button>
+            }
+            <p-button label="Generate recovery codes" (onClick)="createRecoveryCodes()" [disabled]="busy"
+              data-testid="account-generate-codes"></p-button>
+          </div>
+          @if (setupSecret) {
+            <form class="account-inline-form" (ngSubmit)="confirmTotp()" data-testid="account-totp-form">
+              <div class="field">
+                <label for="totp-secret">Authenticator setup key</label>
+                <input pInputText id="totp-secret" readonly [value]="setupSecret" data-testid="account-totp-secret">
+              </div>
+              <div class="field">
+                <label for="totp-confirmation">Verification code</label>
+                <input pInputText id="totp-confirmation" name="factorCode" inputmode="numeric" autocomplete="one-time-code"
+                  [(ngModel)]="factorCode" data-testid="account-totp-code" required>
+              </div>
+              <p-button type="submit" label="Verify authenticator" [disabled]="busy" data-testid="account-totp-confirm"></p-button>
+            </form>
+          }
+          @if (recoveryCodes.length) {
+            <ul class="recovery-codes" aria-label="New recovery codes" data-testid="account-recovery-codes">
+              @for (code of recoveryCodes; track code) { <li><code>{{ code }}</code></li> }
+            </ul>
+          }
+          @for (provider of account?.providers ?? []; track provider.id) {
+            <p-button [label]="'Link ' + provider.name" (onClick)="useProvider(provider.id)" [disabled]="busy"
+              [text]="true" data-testid="account-link-provider"></p-button>
+          }
+        </section>
+        <section class="account-section" aria-labelledby="applications-title">
+          <h2 id="applications-title">Application access</h2>
+          @if (!grants.length) { <p>No applications have access.</p> }
+          <ul class="account-items">
+            @for (grant of grants; track grant.grantId) {
+              <li>
+                <div><strong>{{ grant.displayName || grant.clientId }}</strong><p>{{ grant.scopes.join(', ') }}</p></div>
+                @if (grant.revoked) { <span>Revoked</span> } @else {
+                  <p-button [label]="'Revoke ' + (grant.displayName || grant.clientId)" (onClick)="revokeGrant(grant.grantId)"
+                    [text]="true" [disabled]="busy" data-testid="account-revoke-grant"></p-button>
+                }
+              </li>
+            }
+          </ul>
+          @if (grantCursor) {
+            <p-button label="More applications" (onClick)="moreGrants()" [text]="true" [disabled]="busy"
+              data-testid="account-more-grants"></p-button>
+          }
+        </section>
+        <section class="account-section" aria-labelledby="sessions-title">
+          <h2 id="sessions-title">Signed-in sessions</h2>
+          <ul class="account-items">
+            @for (session of sessions; track session.sessionId) {
+              <li>
+                <span>{{ session.current ? 'This session' : 'Another session' }}</span>
+                <p-button [label]="session.current ? 'Sign out' : 'End session'" (onClick)="endSession(session.sessionId, session.current)"
+                  [text]="true" [disabled]="busy" data-testid="account-revoke-session"></p-button>
+              </li>
+            }
+          </ul>
+          @if (sessionCursor) {
+            <p-button label="More sessions" (onClick)="moreSessions()" [text]="true" [disabled]="busy"
+              data-testid="account-more-sessions"></p-button>
+          }
+        </section>
+      } @else if (!busy && !privacyPending && !downloadable) {
+        <p>Sign in from your application to manage your account.</p>
+      }
+      @if (account?.privacyReady || downloadable || privacyPending) {
+        <section class="account-section" aria-labelledby="privacy-title">
+          <h2 id="privacy-title">Privacy requests</h2>
+          @if (account?.signedIn && account?.privacyReady && !showPrivacyConfirmation && !privacyPending) {
+            <div class="actions">
+              <p-button label="Export account data" (onClick)="choosePrivacy('export')" [disabled]="busy"
+                data-testid="account-privacy-export"></p-button>
+              <p-button label="Request account erasure" (onClick)="choosePrivacy('erase')" severity="danger" [text]="true"
+                [disabled]="busy" data-testid="account-privacy-erase"></p-button>
+            </div>
+          }
+          @if (showPrivacyConfirmation) {
+            <form (ngSubmit)="startPrivacy()" class="account-inline-form" data-testid="account-privacy-form">
+              <label class="checkbox-label">
+                <input type="checkbox" name="privacyAcknowledged" [(ngModel)]="privacyAcknowledged"
+                  data-testid="account-privacy-confirm">
+                {{ isErasure ? 'Erase my account and end its sessions.' : 'Prepare a private copy of my account data.' }}
+              </label>
+              <p-button type="submit" label="Submit request" [disabled]="busy || !privacyAcknowledged"
+                data-testid="account-privacy-submit"></p-button>
+            </form>
+          }
+          @if (privacyPending) {
+            <p-button label="Check request" (onClick)="retryPrivacy()" [disabled]="busy" data-testid="account-privacy-retry"></p-button>
+          }
+          @if (downloadable) {
+            @if (isErasure) {
+              <p-button label="Download erasure receipt" (onClick)="downloadReceipt()" [disabled]="busy"
+                data-testid="account-download-receipt"></p-button>
+            } @else {
+              <a [href]="exportUrl" data-testid="account-download-export">Download account data</a>
+            }
+          }
+        </section>
+      }
+    }
+  </section>
+</main>

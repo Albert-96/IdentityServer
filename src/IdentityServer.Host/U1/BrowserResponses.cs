@@ -1,8 +1,10 @@
 using System.Diagnostics;
 using IdentityServer.Application.Audit;
 using IdentityServer.Application.Authorization;
+using IdentityServer.Application.Identity;
 using IdentityServer.Domain.Audit;
 using IdentityServer.Domain.Authorization;
+using IdentityServer.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authentication;
 
@@ -45,7 +47,21 @@ internal static class BrowserResponses
         }
 
         var session = await state.GetSessionAsync(tenantId, sessionId);
-        return session?.IsUsable(tenantId, userId, clock.GetUtcNow()) == true ? session : null;
+        if (session?.IsUsable(tenantId, userId, clock.GetUtcNow()) != true)
+        {
+            return null;
+        }
+
+        var services = context.RequestServices;
+        if (services.GetRequiredService<TenantBinding>().TenantId is { } bound && bound != tenantId ||
+            await services.GetRequiredService<TenantRoute>().BindActiveAsync(tenantId, context.RequestAborted) is null ||
+            !await services.GetRequiredService<AccountSessions>().IsCurrentAsync(session, context.RequestAborted))
+        {
+            return null;
+        }
+
+        var idleWindow = services.GetRequiredService<AccountPolicies>().Resolve(tenantId).IdleWindow;
+        return await services.GetRequiredService<IAccountSessionState>().RenewIdleAsync(session, idleWindow);
     }
 
     public static async Task RememberSessionAsync(HttpContext context, SharedSession session) =>

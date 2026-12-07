@@ -55,6 +55,11 @@ internal static class IssuerApplication
                 .SetOrder(OpenIddictServerHandlers.Exchange.ValidateScopes.Descriptor.Order - 100));
             options.AddEventHandler<GenerateTokenContext>(handler => handler.UseScopedHandler<IndexIssuedCode>()
                 .SetOrder(OpenIddictServerHandlers.Protection.AttachTokenPayload.Descriptor.Order + 100));
+            options.AddEventHandler<HandleConfigurationRequestContext>(handler => handler.UseInlineHandler(context =>
+            {
+                context.EndSessionEndpoint = new Uri(new Uri(settings.Issuer), "/connect/logout");
+                return default;
+            }).SetOrder(int.MaxValue - 100));
 
             options.UseAspNetCore()
                 .EnableAuthorizationEndpointPassthrough()

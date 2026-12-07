@@ -1,6 +1,7 @@
 using System.Data;
 using IdentityServer.Application.Authorization;
 using Microsoft.EntityFrameworkCore;
+using static OpenIddict.Abstractions.OpenIddictConstants;
 
 namespace IdentityServer.Infrastructure.Persistence;
 
@@ -39,6 +40,20 @@ public sealed class AuthorizationSubjectData(TenantDbContext database, TenantBin
         var retained = await Tokens(request).AnyAsync(cancellationToken) || await Grants(request).AnyAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
         return new AuthorizationErasureResult(request.RequestId, grants, tokens, retained);
+    }
+
+    public async Task RevokeAsync(VerifiedSubjectRequest request, CancellationToken cancellationToken)
+    {
+        VerifyScope(request);
+        var revision = Guid.NewGuid().ToString("N");
+        await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
+        await Grants(request).Where(grant => grant.Status != Statuses.Revoked).ExecuteUpdateAsync(
+            set => set.SetProperty(grant => grant.Status, Statuses.Revoked)
+                .SetProperty(grant => grant.ConcurrencyToken, revision), cancellationToken);
+        await Tokens(request).Where(token => token.Status != Statuses.Revoked).ExecuteUpdateAsync(
+            set => set.SetProperty(token => token.Status, Statuses.Revoked)
+                .SetProperty(token => token.ConcurrencyToken, revision), cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
     }
 
     private IQueryable<TenantGrant> Grants(VerifiedSubjectRequest request) =>

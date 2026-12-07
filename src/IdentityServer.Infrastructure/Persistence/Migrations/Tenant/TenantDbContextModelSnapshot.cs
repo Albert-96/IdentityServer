@@ -16,7 +16,7 @@ partial class TenantDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261122192706_InitialTenant";
+    public override string LastMigrationId => "20261205113327_Accounts";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -82,6 +82,284 @@ partial class TenantDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("ApiResources");
             });
 
+        modelBuilder.Entity("IdentityServer.Domain.Identity.AccountProof", b =>
+            {
+                b.Property<Guid>("TenantId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<Guid>("OperationId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<int>("Purpose")
+                    .HasColumnType("int");
+
+                b.Property<string>("DestinationBinding")
+                    .IsRequired()
+                    .HasMaxLength(512)
+                    .HasColumnType("nvarchar(512)");
+
+                b.Property<DateTimeOffset>("ExpiresAt")
+                    .HasColumnType("datetimeoffset");
+
+                b.Property<string>("ProofVerifier")
+                    .IsRequired()
+                    .HasMaxLength(512)
+                    .HasColumnType("nvarchar(512)");
+
+                b.Property<int>("Status")
+                    .HasColumnType("int");
+
+                b.HasKey("TenantId", "UserId", "OperationId", "Purpose");
+
+                b.HasIndex("TenantId", "UserId", "Purpose", "Status", "ExpiresAt");
+
+                b.ToTable("AccountProofs");
+            });
+
+        modelBuilder.Entity("IdentityServer.Domain.Identity.Authenticator", b =>
+            {
+                b.Property<Guid>("TenantId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<Guid>("AuthenticatorId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<byte[]>("CredentialId")
+                    .HasMaxLength(1023)
+                    .HasColumnType("varbinary(1023)");
+
+                b.Property<long?>("LastAcceptedStep")
+                    .HasColumnType("bigint");
+
+                b.Property<int>("Method")
+                    .HasColumnType("int");
+
+                b.Property<string>("ProtectedMaterial")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<byte[]>("PublicKey")
+                    .HasColumnType("varbinary(max)");
+
+                b.Property<int>("Status")
+                    .HasColumnType("int");
+
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.HasKey("TenantId", "AuthenticatorId");
+
+                b.HasIndex("TenantId", "CredentialId")
+                    .IsUnique()
+                    .HasFilter("[CredentialId] IS NOT NULL");
+
+                b.HasIndex("TenantId", "UserId", "Method", "Status");
+
+                b.ToTable("Authenticators");
+            });
+
+        modelBuilder.Entity("IdentityServer.Domain.Identity.Invitation", b =>
+            {
+                b.Property<Guid>("TenantId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<Guid>("InvitationId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<DateTimeOffset>("ExpiresAt")
+                    .HasColumnType("datetimeoffset");
+
+                b.Property<string>("InviteeEmail")
+                    .IsRequired()
+                    .HasMaxLength(254)
+                    .HasColumnType("nvarchar(254)");
+
+                b.Property<Guid>("PendingUserId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("ProofVerifier")
+                    .IsRequired()
+                    .HasMaxLength(512)
+                    .HasColumnType("nvarchar(512)");
+
+                b.Property<Guid?>("RedeemedUserId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<int>("Status")
+                    .HasColumnType("int");
+
+                b.HasKey("TenantId", "InvitationId");
+
+                b.HasIndex("TenantId", "PendingUserId")
+                    .IsUnique();
+
+                b.HasIndex("TenantId", "RedeemedUserId");
+
+                b.HasIndex("TenantId", "Status", "ExpiresAt");
+
+                b.ToTable("Invitations");
+            });
+
+        modelBuilder.Entity("IdentityServer.Domain.Identity.PrivacyArtifact", b =>
+            {
+                b.Property<Guid>("TenantId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<Guid>("ArtifactId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<int>("DeletionStatus")
+                    .HasColumnType("int");
+
+                b.Property<DateTimeOffset>("ExpiresAt")
+                    .HasColumnType("datetimeoffset");
+
+                b.Property<int>("Kind")
+                    .HasColumnType("int");
+
+                b.Property<string>("PrivateStorageReference")
+                    .IsRequired()
+                    .HasMaxLength(512)
+                    .HasColumnType("nvarchar(512)");
+
+                b.Property<DateTimeOffset?>("PublishedAt")
+                    .HasColumnType("datetimeoffset");
+
+                b.Property<Guid>("RequestId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.HasKey("TenantId", "ArtifactId");
+
+                b.HasIndex("TenantId", "DeletionStatus", "ExpiresAt");
+
+                b.HasIndex("TenantId", "RequestId", "Kind")
+                    .IsUnique();
+
+                b.ToTable("PrivacyArtifacts");
+            });
+
+        modelBuilder.Entity("IdentityServer.Domain.Identity.PrivacyRequest", b =>
+            {
+                b.Property<Guid>("TenantId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<Guid>("RequestId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<DateTimeOffset?>("CompletedAt")
+                    .HasColumnType("datetimeoffset");
+
+                b.Property<DateTimeOffset?>("LeaseUntil")
+                    .HasColumnType("datetimeoffset");
+
+                b.Property<int>("Operation")
+                    .HasColumnType("int");
+
+                b.Property<string>("PolicyRevision")
+                    .HasMaxLength(128)
+                    .HasColumnType("nvarchar(128)");
+
+                b.Property<int>("Status")
+                    .HasColumnType("int");
+
+                b.Property<int>("StoreProgress")
+                    .HasColumnType("int");
+
+                b.Property<Guid>("SubjectId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<DateTimeOffset?>("VerifiedAt")
+                    .HasColumnType("datetimeoffset");
+
+                b.HasKey("TenantId", "RequestId");
+
+                b.HasIndex("TenantId", "Status", "LeaseUntil");
+
+                b.HasIndex("TenantId", "SubjectId", "RequestId");
+
+                b.ToTable("PrivacyRequests");
+            });
+
+        modelBuilder.Entity("IdentityServer.Domain.Identity.RecoveryOperation", b =>
+            {
+                b.Property<Guid>("TenantId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<Guid>("OperationId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<long>("CredentialVersionCutoff")
+                    .HasColumnType("bigint");
+
+                b.Property<DateTimeOffset>("ExpiresAt")
+                    .HasColumnType("datetimeoffset");
+
+                b.Property<DateTimeOffset?>("LeaseUntil")
+                    .HasColumnType("datetimeoffset");
+
+                b.Property<int>("Status")
+                    .HasColumnType("int");
+
+                b.Property<string>("StatusVerifier")
+                    .IsRequired()
+                    .HasMaxLength(512)
+                    .HasColumnType("nvarchar(512)");
+
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.HasKey("TenantId", "OperationId");
+
+                b.HasIndex("TenantId", "UserId");
+
+                b.HasIndex("TenantId", "Status", "LeaseUntil", "ExpiresAt");
+
+                b.ToTable("RecoveryOperations");
+            });
+
+        modelBuilder.Entity("IdentityServer.Domain.Identity.TenantIdentityProvider", b =>
+            {
+                b.Property<Guid>("TenantId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<Guid>("ProviderId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("Authority")
+                    .IsRequired()
+                    .HasMaxLength(512)
+                    .HasColumnType("nvarchar(512)")
+                    .UseCollation("Latin1_General_100_BIN2");
+
+                b.Property<string>("ClaimMapping")
+                    .IsRequired()
+                    .HasMaxLength(512)
+                    .HasColumnType("nvarchar(512)");
+
+                b.Property<string>("ClientId")
+                    .IsRequired()
+                    .HasMaxLength(256)
+                    .HasColumnType("nvarchar(256)");
+
+                b.Property<long>("Revision")
+                    .IsConcurrencyToken()
+                    .HasColumnType("bigint");
+
+                b.Property<string>("SecretReference")
+                    .HasMaxLength(512)
+                    .HasColumnType("nvarchar(512)");
+
+                b.Property<int>("Status")
+                    .HasColumnType("int");
+
+                b.HasKey("TenantId", "ProviderId");
+
+                b.ToTable("IdentityProviders");
+            });
+
         modelBuilder.Entity("IdentityServer.Domain.Identity.TenantUser", b =>
             {
                 b.Property<Guid>("TenantId")
@@ -94,14 +372,32 @@ partial class TenantDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("int");
 
                 b.Property<string>("CredentialReference")
-                    .IsRequired()
                     .HasMaxLength(1024)
                     .HasColumnType("nvarchar(1024)");
+
+                b.Property<long>("CredentialVersion")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint")
+                    .HasDefaultValue(0L);
 
                 b.Property<string>("Email")
                     .IsRequired()
                     .HasMaxLength(254)
                     .HasColumnType("nvarchar(254)");
+
+                b.Property<int>("FailedCredentialAttempts")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int")
+                    .HasDefaultValue(0);
+
+                b.Property<DateTimeOffset?>("LockoutUntil")
+                    .HasColumnType("datetimeoffset");
+
+                b.Property<string>("NormalizedEmail")
+                    .ValueGeneratedOnAddOrUpdate()
+                    .HasMaxLength(254)
+                    .HasColumnType("nvarchar(254)")
+                    .HasComputedColumnSql("UPPER(LTRIM(RTRIM([Email])))", true);
 
                 b.Property<int>("Status")
                     .HasColumnType("int");
@@ -113,10 +409,51 @@ partial class TenantDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("TenantId", "UserId");
 
+                b.HasIndex("TenantId", "NormalizedEmail")
+                    .IsUnique();
+
                 b.HasIndex("TenantId", "UserName")
                     .IsUnique();
 
                 b.ToTable("Users");
+            });
+
+        modelBuilder.Entity("IdentityServer.Domain.Identity.UserLogin", b =>
+            {
+                b.Property<Guid>("TenantId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<Guid>("LoginId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("ExternalSubject")
+                    .IsRequired()
+                    .HasMaxLength(255)
+                    .HasColumnType("nvarchar(255)")
+                    .UseCollation("Latin1_General_100_BIN2");
+
+                b.Property<Guid>("ProviderId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("ValidatedIssuer")
+                    .IsRequired()
+                    .HasMaxLength(512)
+                    .HasColumnType("nvarchar(512)")
+                    .UseCollation("Latin1_General_100_BIN2");
+
+                b.HasKey("TenantId", "LoginId");
+
+                b.HasIndex("TenantId", "ProviderId");
+
+                b.HasIndex("TenantId", "UserId");
+
+                b.HasIndex("TenantId", "ValidatedIssuer", "ExternalSubject")
+                    .IsUnique();
+
+                b.ToTable("UserLogins");
             });
 
         modelBuilder.Entity("IdentityServer.Infrastructure.Persistence.TenantApplication", b =>
@@ -321,6 +658,9 @@ partial class TenantDbContextModelSnapshot : ModelSnapshot
                 b.Property<DateTime?>("CreationDate")
                     .HasColumnType("datetime2");
 
+                b.Property<long?>("CredentialVersion")
+                    .HasColumnType("bigint");
+
                 b.Property<DateTime?>("ExpirationDate")
                     .HasColumnType("datetime2");
 
@@ -336,6 +676,9 @@ partial class TenantDbContextModelSnapshot : ModelSnapshot
                 b.Property<string>("ReferenceId")
                     .HasMaxLength(100)
                     .HasColumnType("nvarchar(100)");
+
+                b.Property<Guid?>("SessionId")
+                    .HasColumnType("uniqueidentifier");
 
                 b.Property<string>("Status")
                     .HasMaxLength(50)
@@ -364,6 +707,8 @@ partial class TenantDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("TenantId", "Subject");
 
+                b.HasIndex("TenantId", "SessionId", "CredentialVersion");
+
                 b.HasIndex("ApplicationId", "Status", "Subject", "Type");
 
                 b.ToTable("OpenIddictTokens");
@@ -374,6 +719,71 @@ partial class TenantDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("IdentityServer.Domain.Identity.TenantUser", null)
                     .WithMany()
                     .HasForeignKey("TenantScope", "PrincipalId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("IdentityServer.Domain.Identity.AccountProof", b =>
+            {
+                b.HasOne("IdentityServer.Domain.Identity.TenantUser", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId", "UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("IdentityServer.Domain.Identity.Authenticator", b =>
+            {
+                b.HasOne("IdentityServer.Domain.Identity.TenantUser", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId", "UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("IdentityServer.Domain.Identity.Invitation", b =>
+            {
+                b.HasOne("IdentityServer.Domain.Identity.TenantUser", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId", "PendingUserId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("IdentityServer.Domain.Identity.TenantUser", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId", "RedeemedUserId")
+                    .OnDelete(DeleteBehavior.NoAction);
+            });
+
+        modelBuilder.Entity("IdentityServer.Domain.Identity.PrivacyArtifact", b =>
+            {
+                b.HasOne("IdentityServer.Domain.Identity.PrivacyRequest", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId", "RequestId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("IdentityServer.Domain.Identity.RecoveryOperation", b =>
+            {
+                b.HasOne("IdentityServer.Domain.Identity.TenantUser", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId", "UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("IdentityServer.Domain.Identity.UserLogin", b =>
+            {
+                b.HasOne("IdentityServer.Domain.Identity.TenantIdentityProvider", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId", "ProviderId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("IdentityServer.Domain.Identity.TenantUser", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId", "UserId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
             });

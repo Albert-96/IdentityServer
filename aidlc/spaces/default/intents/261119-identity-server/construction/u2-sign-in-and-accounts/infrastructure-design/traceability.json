@@ -1,0 +1,122 @@
+{
+  "stage": "infrastructure-design",
+  "unit": "u2-sign-in-and-accounts",
+  "upstream_ids": [
+    "NFR2.1",
+    "NFR2.2",
+    "NFR1.1",
+    "NFR1.2",
+    "NFR1.3",
+    "NFR6.1",
+    "NFR6.2",
+    "NFR3.1",
+    "NFR3.2",
+    "NFR4.1",
+    "NFR3.3",
+    "NFR3.4",
+    "NFR3.5",
+    "NFR9.1",
+    "NFR5.1",
+    "NFR5.2",
+    "NFR7.1",
+    "NFR8.1",
+    "NFR10.1"
+  ],
+  "coverage": [
+    {
+      "id": "NFR2.1",
+      "status": "OK",
+      "target": "monitoring-design.md — active-sign-in p95 and load evidence"
+    },
+    {
+      "id": "NFR2.2",
+      "status": "OK",
+      "target": "monitoring-design.md — token endpoint latency under account workload"
+    },
+    {
+      "id": "NFR1.1",
+      "status": "OK",
+      "target": "infrastructure-specification.md — HTTPS ingress, protected network paths and C06 egress"
+    },
+    {
+      "id": "NFR1.2",
+      "status": "OK",
+      "target": "cicd-pipeline.md — invitation binding and existing account verification"
+    },
+    {
+      "id": "NFR1.3",
+      "status": "OK",
+      "target": "infrastructure-specification.md — shared Authorization grant store and state"
+    },
+    {
+      "id": "NFR6.1",
+      "status": "OK",
+      "target": "cicd-pipeline.md — production policy admission, exact expiry and retention verification"
+    },
+    {
+      "id": "NFR6.2",
+      "status": "OK",
+      "target": "infrastructure-specification.md — residency, scoped access and protected recovery evidence"
+    },
+    {
+      "id": "NFR3.1",
+      "status": "OK",
+      "target": "infrastructure-specification.md — issuer replicas and measured target sizing"
+    },
+    {
+      "id": "NFR3.2",
+      "status": "OK",
+      "target": "infrastructure-specification.md — independent pools and bounded worker capacity"
+    },
+    {
+      "id": "NFR4.1",
+      "status": "OK",
+      "target": "infrastructure-specification.md — protected shared Redis and key storage"
+    },
+    {
+      "id": "NFR3.3",
+      "status": "OK",
+      "target": "monitoring-design.md — availability and recovery objectives"
+    },
+    {
+      "id": "NFR3.4",
+      "status": "OK",
+      "target": "cicd-pipeline.md — reset result, version enforcement and rollout checks"
+    },
+    {
+      "id": "NFR3.5",
+      "status": "OK",
+      "target": "infrastructure-specification.md — resumable operation evidence and leased work"
+    },
+    {
+      "id": "NFR9.1",
+      "status": "OK",
+      "target": "cicd-pipeline.md — ordered migration and release and rollback verification"
+    },
+    {
+      "id": "NFR5.1",
+      "status": "OK",
+      "target": "monitoring-design.md — protected OTLP event boundary"
+    },
+    {
+      "id": "NFR5.2",
+      "status": "OK",
+      "target": "monitoring-design.md — backlog, age and failure alerting"
+    },
+    {
+      "id": "NFR7.1",
+      "status": "OK",
+      "target": "cicd-pipeline.md — pinned build, dependency checks and behavior by layer"
+    },
+    {
+      "id": "NFR8.1",
+      "status": "OK",
+      "target": "cicd-pipeline.md — browser verification, including keyboard, screen-reader and contrast checks from the U2 requirements"
+    },
+    {
+      "id": "NFR10.1",
+      "status": "OK",
+      "target": "monitoring-design.md — valid sign-in success and release evidence"
+    }
+  ]
+}

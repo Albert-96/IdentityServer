@@ -16,5 +16,8 @@
     <Project Path="tests/IdentityServer.U1.BrowserTests/IdentityServer.U1.BrowserTests.csproj" />
     <Project Path="tests/IdentityServer.U1.IntegrationTests/IdentityServer.U1.IntegrationTests.csproj" />
     <Project Path="tests/IdentityServer.U1.Tests/IdentityServer.U1.Tests.csproj" />
+    <Project Path="tests/IdentityServer.U2.BrowserTests/IdentityServer.U2.BrowserTests.csproj" />
+    <Project Path="tests/IdentityServer.U2.IntegrationTests/IdentityServer.U2.IntegrationTests.csproj" />
+    <Project Path="tests/IdentityServer.U2.Tests/IdentityServer.U2.Tests.csproj" />
   </Folder>
 </Solution>

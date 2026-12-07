@@ -3,13 +3,15 @@ import { FormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { MessageModule } from 'primeng/message';
-import { Interaction, RequestFailure, readInteraction, submitInteraction } from './api';
+import { Interaction, ProviderChoice, RequestFailure, readInteraction, submitInteraction } from './api';
+import { PasskeyChallenge, postAccount, requestPasskey, webAuthnAvailable } from './account-api';
+import { AccountExperience } from './account-experience';
 
 export const browserLocation = new InjectionToken<Location>('browser location', { factory: () => window.location });
 
 @Component({
   selector: 'identity-server',
-  imports: [ButtonModule, FormsModule, InputTextModule, MessageModule],
+  imports: [ButtonModule, FormsModule, InputTextModule, MessageModule, AccountExperience],
   templateUrl: './sign-in.html',
   styleUrl: './sign-in.css',
 })
@@ -20,10 +22,17 @@ export class IdentityServer {
   private csrfToken = '';
 
   @ViewChild('errorSummary') errorSummary?: ElementRef<HTMLElement>;
+  @ViewChild('stepHeading') stepHeading?: ElementRef<HTMLElement>;
 
   readonly admin = this.location.pathname === '/admin/clients';
-  stage: 'discover' | 'organization' | 'credentials' | 'consent' | 'redirect' = 'discover';
+  readonly account = this.location.pathname === '/account' || this.location.pathname.startsWith('/account/');
+  readonly canUsePasskey = webAuthnAvailable();
+  stage: NonNullable<Interaction['stage']> = 'discover';
   organization = '';
+  tenantId = '';
+  providers: ProviderChoice[] = [];
+  factorMethod: 'totp' | 'recovery' = 'totp';
+  factorCode = '';
   organizationCode = '';
   email = '';
   password = '';
@@ -48,11 +57,14 @@ export class IdentityServer {
     if (this.stage === 'consent') {
       return 'Review access';
     }
+    if (this.stage === 'secondFactor') {
+      return 'Verify your sign-in';
+    }
     return this.organization ? `Sign in to ${this.organization}` : 'Sign in';
   }
 
   ngOnInit(): void {
-    void this.load();
+    if (!this.account) void this.load();
   }
 
   async discover(byCode: boolean): Promise<void> {
@@ -76,6 +88,8 @@ export class IdentityServer {
   switchOrganization(): void {
     this.stage = 'organization';
     this.password = '';
+    this.factorCode = '';
+    this.providers = [];
     this.organization = '';
     this.fields = {};
     this.error = '';
@@ -97,11 +111,35 @@ export class IdentityServer {
       const path = this.admin ? '/api/u1/admin/session' : this.flowPath('credentials');
       const interaction = await submitInteraction(path, this.csrfToken,
         { email: this.email.trim(), password, organization: this.organizationCode.trim() });
-      if (this.admin || interaction.stage === 'consent') {
-        const token = await readInteraction(this.admin ? '/api/u1/admin/session' : this.flowPath());
-        this.csrfToken = token.csrfToken ?? '';
-      }
-      this.apply(interaction);
+      await this.applySignedIn(interaction);
+    });
+  }
+
+  async submitFactor(): Promise<void> {
+    const code = this.factorCode.trim();
+    this.factorCode = '';
+    if (!code) {
+      this.showError('Enter your verification code.');
+      return;
+    }
+    await this.run(async () => this.applySignedIn(await submitInteraction(this.accountFlow('factor'), this.csrfToken,
+      { method: this.factorMethod, code })));
+  }
+
+  async signInWithPasskey(): Promise<void> {
+    await this.run(async () => {
+      const prepared = await postAccount<PasskeyChallenge>(this.accountFlow('passkey'), this.csrfToken, {});
+      const credential = await requestPasskey(prepared.options, false);
+      await this.applySignedIn(await submitInteraction(this.accountFlow('passkey/confirm'), this.csrfToken,
+        { challenge: prepared.challenge, credential }));
+    });
+  }
+
+  async signInWithProvider(providerId: string): Promise<void> {
+    await this.run(async () => {
+      const { next } = await postAccount<{ next: string }>(
+        `/api/u2/federation/signin/${encodeURIComponent(this.flow ?? '')}`, this.csrfToken, { providerId });
+      this.location.assign(next);
     });
   }
 
@@ -166,12 +204,27 @@ export class IdentityServer {
   }
 
   private apply(interaction: Interaction): void {
-    if (interaction.csrfToken !== undefined) this.csrfToken = interaction.csrfToken;
+    if (typeof interaction.csrfToken === 'string') this.csrfToken = interaction.csrfToken;
     if (interaction.organization !== undefined) this.organization = interaction.organization;
+    if (interaction.tenantId !== undefined) this.tenantId = interaction.tenantId;
+    if (interaction.providers !== undefined) this.providers = interaction.providers;
+    const previousStage = this.stage;
     if (interaction.stage !== undefined) this.stage = interaction.stage;
     if (interaction.client !== undefined) this.consentClient = interaction.client;
     if (interaction.scopes !== undefined) this.consentScopes = interaction.scopes;
     if (interaction.stage === 'redirect' && interaction.next) this.location.assign(interaction.next);
+    if (previousStage !== this.stage && (this.stage === 'secondFactor' || this.stage === 'consent')) {
+      this.changeDetector.detectChanges();
+      this.stepHeading?.nativeElement.focus();
+    }
+  }
+
+  private async applySignedIn(interaction: Interaction): Promise<void> {
+    if (this.admin || interaction.stage === 'consent') {
+      const token = await readInteraction(this.admin ? '/api/u1/admin/session' : this.flowPath());
+      this.csrfToken = token.csrfToken ?? '';
+    }
+    this.apply(interaction);
   }
 
   private showError(message: string, fields: Record<string, string> = {}): void {
@@ -183,5 +236,9 @@ export class IdentityServer {
 
   private flowPath(action?: string): string {
     return `/api/u1/signin/${encodeURIComponent(this.flow ?? '')}${action ? '/' + action : ''}`;
+  }
+
+  private accountFlow(action: string): string {
+    return `/api/u2/signin/${encodeURIComponent(this.flow ?? '')}/${action}`;
   }
 }

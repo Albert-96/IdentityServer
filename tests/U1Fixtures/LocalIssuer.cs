@@ -7,7 +7,9 @@ using IdentityServer.Domain.AdminPermissions;
 using IdentityServer.Domain.ClientRegistry;
 using IdentityServer.Domain.Identity;
 using IdentityServer.Domain.Tenants;
+using IdentityServer.Application.Identity;
 using IdentityServer.Infrastructure.Persistence;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
@@ -24,6 +26,7 @@ internal sealed class LocalIssuer : IAsyncDisposable
     private readonly string runId = Guid.NewGuid().ToString("N");
     private readonly string redisEndpoint;
     private Dictionary<string, string>? issuerEnvironment;
+    private LocalProcess? primary;
     private bool disposed;
 
     public LocalIssuer()
@@ -55,11 +58,11 @@ internal sealed class LocalIssuer : IAsyncDisposable
     public string Callback => ClientUri + "signin-oidc";
     public string Diagnostics => string.Join(Environment.NewLine, processes.Select(process => process.Details));
 
-    public async Task StartAsync(Uri? otlpEndpoint = null)
+    public async Task StartAsync(Uri? otlpEndpoint = null, IReadOnlyDictionary<string, string>? configuration = null)
     {
         try
         {
-            await StartIssuerAsync(otlpEndpoint);
+            await StartIssuerAsync(otlpEndpoint, configuration);
         }
         catch
         {
@@ -68,7 +71,7 @@ internal sealed class LocalIssuer : IAsyncDisposable
         }
     }
 
-    private async Task StartIssuerAsync(Uri? otlpEndpoint)
+    private async Task StartIssuerAsync(Uri? otlpEndpoint, IReadOnlyDictionary<string, string>? configuration)
     {
         await SeedAsync();
         var certificatePassword = Convert.ToHexString(RandomNumberGenerator.GetBytes(20));
@@ -90,18 +93,59 @@ internal sealed class LocalIssuer : IAsyncDisposable
             environment["IdentityServer__OtlpEndpoint"] = otlpEndpoint.AbsoluteUri;
         }
 
+        if (configuration is not null)
+        {
+            foreach (var (key, value) in configuration)
+            {
+                environment[key] = value;
+            }
+        }
+
         issuerEnvironment = environment;
-        var process = StartProject("src", "IdentityServer.Host", BaseUri, environment);
-        await process.WaitForReadyAsync(new Uri(BaseUri + "health/live"), HttpStatusCode.OK);
+        primary = StartProject("src", "IdentityServer.Host", BaseUri, environment);
+        await primary.WaitForReadyAsync(new Uri(BaseUri + "health/live"), HttpStatusCode.OK);
     }
 
-    public async Task<string> StartReplicaAsync()
+    public async Task<string> StartReplicaAsync(IReadOnlyDictionary<string, string>? overrides = null)
     {
         var address = LocalHttpsUri();
-        var environment = issuerEnvironment ?? throw new InvalidOperationException("Start the first issuer before creating its replica.");
+        var settings = issuerEnvironment ?? throw new InvalidOperationException("Start the first issuer before creating its replica.");
+        var environment = new Dictionary<string, string>(settings);
+        if (overrides is not null)
+        {
+            foreach (var (key, value) in overrides)
+            {
+                environment[key] = value;
+            }
+        }
         var process = StartProject("src", "IdentityServer.Host", address, environment);
         await process.WaitForReadyAsync(new Uri(address + "health/live"), HttpStatusCode.OK, new Uri(BaseUri).Authority);
         return address;
+    }
+
+    public void StopPrimary()
+    {
+        var process = primary ?? throw new InvalidOperationException("The fixture primary is not running.");
+        process.Dispose();
+        processes.Remove(process);
+        primary = null;
+    }
+
+    internal async Task WithDataProtectionAsync(Func<IDataProtectionProvider, Task> action)
+    {
+        var settings = issuerEnvironment ?? throw new InvalidOperationException("Start the fixture issuer before using its key ring.");
+        using var certificate = X509CertificateLoader.LoadPkcs12FromFile(settings["IdentityServer__EncryptionCertificatePath"],
+            settings["IdentityServer__EncryptionCertificatePassword"]);
+        var provider = DataProtectionProvider.Create(new DirectoryInfo(settings["IdentityServer__KeyRingPath"]), builder =>
+            builder.SetApplicationName(settings["IdentityServer__Deployment"]).ProtectKeysWithCertificate(certificate));
+        await action(provider);
+    }
+
+    public async Task<int> InitializeErasureLedgerAsync()
+    {
+        var environment = issuerEnvironment ?? throw new InvalidOperationException("Start the fixture issuer before provisioning its tenant.");
+        var process = StartProject("src", "IdentityServer.Host", BaseUri, environment, $"--initialize-erasure-ledger={TenantId:D}");
+        return await process.WaitForExitAsync();
     }
 
     public async Task StartSamplesAsync(string clientId, string clientSecret)
@@ -217,19 +261,38 @@ internal sealed class LocalIssuer : IAsyncDisposable
     private CatalogDbContext Catalog() =>
         new(new DbContextOptionsBuilder<CatalogDbContext>().UseSqlServer(catalogConnection).Options);
 
-    private TenantDbContext TenantDatabase()
+    internal TenantDbContext TenantDatabase(Guid? tenantId = null)
     {
         var binding = new TenantBinding();
-        binding.Bind(TenantId, pooledConnection);
+        binding.Bind(tenantId ?? TenantId, pooledConnection);
         return new TenantDbContext(new DbContextOptionsBuilder<TenantDbContext>().UseSqlServer(pooledConnection).Options, binding);
     }
 
-    private LocalProcess StartProject(string group, string project, string url, Dictionary<string, string> environment)
+    internal async Task<AccountActionProof> SeedActionAsync(Guid tenantId, Guid userId, AccountProofPurpose purpose,
+        Func<AccountProofProtection, AccountActionProof, DateTimeOffset, string> destination, Guid? operationId = null)
+    {
+        var settings = issuerEnvironment ?? throw new InvalidOperationException("Start the fixture issuer before seeding actions.");
+        using var certificate = X509CertificateLoader.LoadPkcs12FromFile(settings["IdentityServer__EncryptionCertificatePath"],
+            settings["IdentityServer__EncryptionCertificatePassword"]);
+        var provider = DataProtectionProvider.Create(new DirectoryInfo(settings["IdentityServer__KeyRingPath"]), builder =>
+            builder.SetApplicationName(settings["IdentityServer__Deployment"]).ProtectKeysWithCertificate(certificate));
+        var proofs = new AccountProofProtection(provider, TimeProvider.System);
+        var expires = DateTimeOffset.UtcNow.AddMinutes(10);
+        var action = new AccountActionProof(tenantId, userId, operationId ?? Guid.NewGuid(), proofs.NewProof());
+        await using var database = TenantDatabase(tenantId);
+        database.AccountProofs.Add(new(tenantId, userId, action.OperationId, purpose, destination(proofs, action, expires),
+            proofs.Verifier(purpose.ToString(), action.Proof), expires));
+        await database.SaveChangesAsync();
+        return action;
+    }
+
+    private LocalProcess StartProject(string group, string project, string url, Dictionary<string, string> environment,
+        string? argument = null)
     {
         var configuration = new DirectoryInfo(AppContext.BaseDirectory).Parent!.Name;
         var directory = Path.Combine(workspace, group, project);
         var assembly = Path.Combine(directory, "bin", configuration, "net11.0", project + ".dll");
-        var process = new LocalProcess(directory, assembly, url, environment);
+        var process = new LocalProcess(directory, assembly, url, environment, argument);
         processes.Add(process);
         return process;
     }

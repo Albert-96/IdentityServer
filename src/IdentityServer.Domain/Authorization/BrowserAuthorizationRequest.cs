@@ -9,5 +9,13 @@ public sealed record BrowserAuthorizationRequest(
     Guid? UserId = null, Guid? SessionId = null,
     BrowserRequestStatus Status = BrowserRequestStatus.Pending)
 {
+    public long? PrimaryCredentialVersion { get; init; }
+    public DateTimeOffset? PrimaryAuthenticatedAt { get; init; }
+    public TimeSpan? MaximumAge { get; init; }
+    public AuthenticationAssurance RequestedAssurance { get; init; }
+    public bool Passive { get; init; }
+    public bool RequireLogin { get; init; }
+    public bool RequireConsent { get; init; }
+
     public bool IsPending(DateTimeOffset now) => Status == BrowserRequestStatus.Pending && Expiry > now;
 }

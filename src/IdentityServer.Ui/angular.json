@@ -26,7 +26,7 @@
           "builder": "@angular/build:unit-test",
           "options": {
             "tsConfig": "tsconfig.spec.json",
-            "include": ["src/**/*.u1.spec.ts"]
+            "include": ["src/**/*.u1.spec.ts", "src/**/*.u2.spec.ts"]
           }
         }
       }

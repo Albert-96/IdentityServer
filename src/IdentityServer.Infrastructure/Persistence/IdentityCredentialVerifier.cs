@@ -16,6 +16,15 @@ public sealed class IdentityCredentialVerifier(IPasswordHasher<TenantUser> hashe
     {
         var candidate = user ?? DummyUser;
         var reference = user?.CredentialReference ?? DummyVerifier;
-        return hasher.VerifyHashedPassword(candidate, reference, credential) != PasswordVerificationResult.Failed;
+        try
+        {
+            var result = hasher.VerifyHashedPassword(candidate, reference, credential);
+            return user?.CredentialReference is not null && result != PasswordVerificationResult.Failed;
+        }
+        catch (FormatException)
+        {
+            _ = hasher.VerifyHashedPassword(DummyUser, DummyVerifier, credential);
+            return false;
+        }
     }
 }

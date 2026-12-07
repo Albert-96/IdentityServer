@@ -8,6 +8,11 @@ A. Allow either local setup or external sign-in during invitation activation. Cr
 B. Require local account setup during invitation activation. Let the user link their external identity after signing in to that account.
 X. Other (please specify)
 
-[Answer]:
+[Answer]: A for federated activation. They must set in their organization's external idp.
+
+**Mode:** chat
+**Recorded at:** 2026-12-05T10:16:34Z
+
+Federated invitees complete credential setup at their organization's identity provider and can use that provider to redeem the invitation. Identity Server creates the tenant account after validating the invite and the external identity. Direct sign-in keeps its local password setup.
 
 Sources: [Approved requirements, FR9 and FR10](../../../inception/requirements-analysis/requirements.md#authentication-and-accounts), [Approved stories, US2.4 and US3.1](../../../inception/user-stories/stories.md), and [Federation contract, C06](../../../inception/contract-design/contract-summary.md#c06--federation-and-messaging-adapters).

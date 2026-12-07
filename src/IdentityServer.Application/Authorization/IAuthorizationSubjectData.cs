@@ -12,5 +12,6 @@ public sealed record AuthorizationErasureResult(Guid RequestId, int GrantsRemove
 public interface IAuthorizationSubjectData
 {
     Task<AuthorizationRecordPage> ExportAsync(VerifiedSubjectRequest request, Guid? cursor, CancellationToken cancellationToken);
+    Task RevokeAsync(VerifiedSubjectRequest request, CancellationToken cancellationToken);
     Task<AuthorizationErasureResult> EraseAsync(VerifiedSubjectRequest request, DateTime retentionCutoffUtc, CancellationToken cancellationToken);
 }

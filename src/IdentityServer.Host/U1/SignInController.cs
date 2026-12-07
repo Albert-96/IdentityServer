@@ -4,6 +4,7 @@ using IdentityServer.Application.Tenants;
 using IdentityServer.Domain.Audit;
 using IdentityServer.Domain.Authorization;
 using IdentityServer.Infrastructure.Persistence;
+using IdentityServer.Host.U2;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.AspNetCore.Mvc;
@@ -32,7 +33,25 @@ public sealed class SignInController : ControllerBase
         var tenant = request.TenantId is { } tenantId
             ? await catalog.FindByIdAsync(tenantId, context.RequestAborted)
             : null;
-        return Results.Ok(new { organization = tenant?.DisplayName, stage = tenant is null ? "discover" : "credentials", csrfToken });
+        if (tenant is null || await context.RequestServices.GetRequiredService<TenantRoute>()
+            .BindActiveAsync(tenant.TenantId, context.RequestAborted) is null)
+        {
+            return Results.Ok(new { stage = "discover", csrfToken });
+        }
+
+        if (request.SessionId is not null &&
+            await BrowserResponses.SignedInSessionAsync(context, state, context.RequestServices.GetRequiredService<TimeProvider>()) is { } session &&
+            BrowserAuthorization.IsBoundToSession(request, session, context.RequestServices.GetRequiredService<TimeProvider>().GetUtcNow()) &&
+            await context.RequestServices.GetRequiredService<BrowserAuthorization>().MatchClientAsync(
+                session.TenantId, request, context.RequestAborted) is { } client)
+        {
+            return context.RequestServices.GetRequiredService<AccountBrowserSignIn>().Next(request, client, session, csrfToken);
+        }
+
+        var providers = await ProviderChoicesAsync(context, tenant.TenantId);
+        return Results.Ok(new { organization = tenant.DisplayName, tenantId = tenant.TenantId,
+            stage = request.PrimaryCredentialVersion is null ? "credentials" : "secondFactor",
+            csrfToken, providers });
     }
 
     [HttpPost("{flowId:guid}/discover")]
@@ -69,7 +88,8 @@ public sealed class SignInController : ControllerBase
             return Results.Ok(new { stage = "organization" });
         }
 
-        var request = original with { TenantId = null, ApplicationId = null, UserId = null, SessionId = null };
+        var request = original with { TenantId = null, ApplicationId = null, UserId = null, SessionId = null,
+            PrimaryCredentialVersion = null, PrimaryAuthenticatedAt = null };
         var client = await context.RequestServices.GetRequiredService<BrowserAuthorization>()
             .MatchClientAsync(tenant.TenantId, request, context.RequestAborted);
         if (client is null)
@@ -83,7 +103,8 @@ public sealed class SignInController : ControllerBase
             return Expired();
         }
 
-        return Results.Ok(new { stage = "credentials", organization = tenant.DisplayName });
+        return Results.Ok(new { stage = "credentials", organization = tenant.DisplayName, tenantId = tenant.TenantId,
+            providers = await ProviderChoicesAsync(context, tenant.TenantId) });
     }
 
     [HttpPost("{flowId:guid}/credentials")]
@@ -93,9 +114,7 @@ public sealed class SignInController : ControllerBase
         [FromServices] IAntiforgery antiforgery,
         [FromServices] ISharedAuthorizationState state,
         [FromServices] BrowserFlowProtection protection,
-        [FromServices] TenantRoute route,
-        [FromServices] IssuerSettings settings,
-        [FromServices] TimeProvider clock)
+        [FromServices] TenantRoute route)
     {
         var context = HttpContext;
         if (!await BrowserResponses.HasAntiforgeryAsync(context, antiforgery))
@@ -125,30 +144,14 @@ public sealed class SignInController : ControllerBase
 
         var credentials = context.RequestServices.GetRequiredService<LocalCredentials>();
         var result = await credentials.CheckAsync(tenantId, input.Email, input.Password, context.RequestAborted);
-        if (!await BrowserResponses.AuditAuthenticationAsync(context, tenantId, result.KnownActor,
-            result.Authenticated ? AuditOutcome.Succeeded : AuditOutcome.Denied,
-            result.Authenticated ? null : AuditReason.InvalidCredentials))
-        {
-            return BrowserResponses.Unavailable();
-        }
-
         if (!result.Authenticated || result.KnownActor is not { } actor)
         {
-            return BrowserResponses.SignInDenied();
+            return await BrowserResponses.AuditAuthenticationAsync(context, tenantId, result.KnownActor,
+                AuditOutcome.Denied, AuditReason.InvalidCredentials) ? BrowserResponses.SignInDenied() : BrowserResponses.Unavailable();
         }
 
-        var session = BrowserResponses.NewSession(tenantId, actor, clock);
-        await state.StoreSessionAsync(session);
-        var authenticated = request with { UserId = actor, SessionId = session.SessionId };
-        if (!await state.ReplaceRequestAsync(request, authenticated))
-        {
-            return Expired();
-        }
-
-        await BrowserResponses.RememberSessionAsync(context, session);
-        return client.FirstParty && settings.AllowsConsentExemption(tenantId, client.ClientId)
-            ? Continue(flowId, session.SessionId, protection)
-            : Results.Ok(new { stage = "consent", client = client.DisplayName ?? client.ClientId, scopes = request.Scopes });
+        return await context.RequestServices.GetRequiredService<AccountBrowserSignIn>().FinishAsync(context, request, client,
+            actor, result.CredentialVersion ?? 0, AuthenticationAssurance.Primary, AuthenticationMethod.Password, Guid.NewGuid());
     }
 
     [HttpPost("{flowId:guid}/consent")]
@@ -184,7 +187,9 @@ public sealed class SignInController : ControllerBase
 
         if (input.Approved)
         {
-            return Continue(flowId, session.SessionId, protection);
+            var saved = await context.RequestServices.GetRequiredService<AccountConsentService>()
+                .ApproveAsync(session, client, request, context.RequestAborted);
+            return saved ? AccountBrowserSignIn.Continue(flowId, session.SessionId, protection) : Expired();
         }
 
         if (!await state.ReplaceRequestAsync(request, request with { Status = BrowserRequestStatus.Denied }))
@@ -201,7 +206,7 @@ public sealed class SignInController : ControllerBase
         return Results.Ok(new { stage = "redirect", next = QueryHelpers.AddQueryString(request.RedirectUri, parameters) });
     }
 
-    private static async Task<BrowserAuthorizationRequest?> RequestAsync(
+    internal static async Task<BrowserAuthorizationRequest?> RequestAsync(
         HttpContext context, Guid flowId, ISharedAuthorizationState state, BrowserFlowProtection protection)
     {
         if (!protection.IsCorrelated(context, flowId))
@@ -213,11 +218,14 @@ public sealed class SignInController : ControllerBase
         return request?.Status == BrowserRequestStatus.Pending ? request : null;
     }
 
-    private static IResult Continue(Guid flowId, Guid sessionId, BrowserFlowProtection protection) =>
-        Results.Ok(new { stage = "redirect", next = QueryHelpers.AddQueryString("/connect/authorize",
-            new Dictionary<string, string?> { ["flow"] = flowId.ToString("N"), ["proof"] = protection.AuthorizeContinuation(flowId, sessionId) }) });
+    private static async Task<object[]> ProviderChoicesAsync(HttpContext context, Guid tenantId)
+    {
+        var providers = await context.RequestServices.GetRequiredService<IAccountActivationStore>()
+            .ReadEnabledProvidersAsync(tenantId, context.RequestAborted);
+        return providers.Select(provider => (object)new { id = provider.ProviderId, name = new Uri(provider.Authority).Host }).ToArray();
+    }
 
-    private static IResult Expired() =>
+    internal static IResult Expired() =>
         Results.BadRequest(new { error = "expired", message = "Restart sign-in from the application to continue." });
 
     public sealed record DiscoverInput(string? Email, string? OrganizationCode, bool UseOrganizationCode);

@@ -19,11 +19,22 @@ public static class PersistenceRegistration
     private static OpenIddictBuilder AddIdentityServerPersistence(this IServiceCollection services, Func<IServiceProvider, string?> catalogConnectionString)
     {
         services.AddScoped<TenantBinding>();
+        services.AddScoped<TenantSessionBinding>();
+        services.AddScoped<TenantFrameworkWrites>();
         services.AddScoped<ITenantCatalog, TenantCatalog>();
         services.AddScoped<TenantRoute>();
         services.AddScoped<ITenantAccounts, TenantAccounts>();
+        services.AddScoped<TenantAccountStore>();
+        services.AddScoped<IAccountActivationStore>(provider => provider.GetRequiredService<TenantAccountStore>());
+        services.AddScoped<IAccountAuthenticationStore>(provider => provider.GetRequiredService<TenantAccountStore>());
+        services.AddScoped<IAccountProofStore>(provider => provider.GetRequiredService<TenantAccountStore>());
+        services.AddScoped<IAccountUserStore>(provider => provider.GetRequiredService<TenantAccountStore>());
         services.AddScoped<IClientRegistry, ClientRegistry>();
         services.AddScoped<IAuthorizationSubjectData, AuthorizationSubjectData>();
+        services.AddScoped<IAccountAuthorizationStore, AccountAuthorizationStore>();
+        services.AddScoped<PrivacyStore>();
+        services.AddScoped<IPrivacyStore>(provider => provider.GetRequiredService<PrivacyStore>());
+        services.AddScoped<IAccountRestoreTarget>(provider => provider.GetRequiredService<PrivacyStore>());
         services.AddDbContext<CatalogDbContext>((provider, options) =>
         {
             var connection = catalogConnectionString(provider)

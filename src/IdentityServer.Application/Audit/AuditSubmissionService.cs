@@ -37,7 +37,7 @@ public sealed class AuditSubmissionService(IAuditSink sink)
 
         return entry.EventType switch
         {
-            AuditEventType.Authentication => entry.AuthMethod == AuthenticationMethod.Password
+            AuditEventType.Authentication => entry.AuthMethod is { } method && Enum.IsDefined(method)
                 && entry.CrudAction is null && entry.ObjectType is null && entry.ObjectId is null
                 && (entry.Outcome == AuditOutcome.Succeeded
                     ? entry.SafeReasonCode is null && entry.ActorUserId.HasValue && entry.TargetTenantId.HasValue
@@ -46,7 +46,20 @@ public sealed class AuditSubmissionService(IAuditSink sink)
                 && entry.CrudAction == AuditAction.Create && entry.ObjectType == AuditObjectType.Client
                 && entry.TargetTenantId.HasValue && entry.ActorUserId.HasValue &&
                 (entry.Outcome != AuditOutcome.Succeeded || entry.ObjectId.HasValue),
+            AuditEventType.FactorChanged => IsAccountMutation(entry, AuditObjectType.Authenticator) &&
+                entry.CrudAction is AuditAction.Create or AuditAction.Update or AuditAction.Delete,
+            AuditEventType.TokenRevocation => IsAccountMutation(entry, AuditObjectType.AuthorizationGrant, AuditObjectType.Session) &&
+                entry.CrudAction == AuditAction.Revoke,
+            AuditEventType.AccountAdministration => IsAccountMutation(entry, AuditObjectType.Invitation, AuditObjectType.Account,
+                AuditObjectType.IdentityProvider, AuditObjectType.PrivacyRequest) &&
+                entry.CrudAction is AuditAction.Create or AuditAction.Update or AuditAction.Delete,
             _ => false,
         };
     }
+
+    private static bool IsAccountMutation(AuditEvent entry, params AuditObjectType[] allowedObjects) =>
+        entry.Scope == AuditScope.Tenant && entry.ActorUserId.HasValue && entry.AuthMethod is null &&
+        entry.ObjectType is { } type && allowedObjects.Contains(type) &&
+        (entry.Outcome != AuditOutcome.Succeeded || entry.ObjectId.HasValue && entry.SafeReasonCode is null) &&
+        (entry.SafeReasonCode is null || Enum.IsDefined(entry.SafeReasonCode.Value));
 }

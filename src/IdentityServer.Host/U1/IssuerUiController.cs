@@ -6,6 +6,9 @@ public sealed class IssuerUiController(IConfiguration configuration, IWebHostEnv
 {
     [HttpGet("/signin")]
     [HttpGet("/admin/clients")]
+    [HttpGet("/account")]
+    [HttpGet("/account/invite")]
+    [HttpGet("/account/action")]
     public IActionResult Index()
     {
         var index = Path.Combine(ResolveContentRoot(configuration, environment), "index.html");
