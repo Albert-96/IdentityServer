@@ -1,5 +1,6 @@
 using IdentityServer.Application.Audit;
 using IdentityServer.Application.Authorization;
+using IdentityServer.Application.ClientRegistry;
 using IdentityServer.Application.Identity;
 using IdentityServer.Domain.Identity;
 using IdentityServer.Infrastructure.Audit;
@@ -31,6 +32,11 @@ public static class ServiceRegistration
         services.AddSingleton<RedisAuthorizationState>();
         services.AddSingleton<ISharedAuthorizationState>(provider => provider.GetRequiredService<RedisAuthorizationState>());
         services.AddSingleton<IAccountSessionState>(provider => provider.GetRequiredService<RedisAuthorizationState>());
+        services.AddSingleton<IDPoPReplayStore>(provider => provider.GetRequiredService<RedisAuthorizationState>());
+        services.AddSingleton<IRefreshTokenRoutes>(provider => provider.GetRequiredService<RedisAuthorizationState>());
+        services.AddSingleton<IUserInfoTokenRoutes>(provider => provider.GetRequiredService<RedisAuthorizationState>());
+        services.AddSingleton<IPushedAuthorizationRoutes>(provider => provider.GetRequiredService<RedisAuthorizationState>());
+        services.AddSingleton<IClientAssertionReplayStore>(provider => provider.GetRequiredService<RedisAuthorizationState>());
         return services.AddIdentityServerPersistence(catalogConnectionString);
     }
 }

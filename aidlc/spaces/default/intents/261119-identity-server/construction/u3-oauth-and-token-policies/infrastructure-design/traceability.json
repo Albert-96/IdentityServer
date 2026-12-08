@@ -1,0 +1,128 @@
+{
+  "stage": "infrastructure-design",
+  "unit": "u3-oauth-and-token-policies",
+  "upstream_ids": [
+    "NFR2.1",
+    "NFR2.2",
+    "NFR2.3",
+    "NFR1.1",
+    "NFR1.2",
+    "NFR1.3",
+    "NFR1.4",
+    "NFR1.5",
+    "NFR1.6",
+    "NFR6.1",
+    "NFR3.1",
+    "NFR3.2",
+    "NFR3.3",
+    "NFR4.1",
+    "NFR4.2",
+    "NFR9.1",
+    "NFR7.1",
+    "NFR7.2",
+    "NFR8.1",
+    "NFR10.1"
+  ],
+  "coverage": [
+    {
+      "id": "NFR2.1",
+      "status": "OK",
+      "target": "CI/CD stage 4"
+    },
+    {
+      "id": "NFR2.2",
+      "status": "OK",
+      "target": "CI/CD stages 2 and 4"
+    },
+    {
+      "id": "NFR2.3",
+      "status": "OK",
+      "target": "Monitoring token latency; CI/CD stage 4"
+    },
+    {
+      "id": "NFR1.1",
+      "status": "OK",
+      "target": "Deployment networking"
+    },
+    {
+      "id": "NFR1.2",
+      "status": "OK",
+      "target": "SQL Server durable authorization store"
+    },
+    {
+      "id": "NFR1.3",
+      "status": "OK",
+      "target": "Redis coordination and dependency fault verification"
+    },
+    {
+      "id": "NFR1.4",
+      "status": "OK",
+      "target": "Grant and resource authorization verification in CI/CD stage 2"
+    },
+    {
+      "id": "NFR1.5",
+      "status": "OK",
+      "target": "SQL Server tenant routing and CI/CD stage 2"
+    },
+    {
+      "id": "NFR1.6",
+      "status": "OK",
+      "target": "Key provider and CI/CD stage 3"
+    },
+    {
+      "id": "NFR6.1",
+      "status": "OK",
+      "target": "Tenant storage routing and audit redaction"
+    },
+    {
+      "id": "NFR3.1",
+      "status": "OK",
+      "target": "Compute and sizing; CI/CD stage 4"
+    },
+    {
+      "id": "NFR3.2",
+      "status": "OK",
+      "target": "SQL and Redis service configuration"
+    },
+    {
+      "id": "NFR3.3",
+      "status": "OK",
+      "target": "CI/CD stage 4 and monitoring availability"
+    },
+    {
+      "id": "NFR4.1",
+      "status": "OK",
+      "target": "Redis and SQL service configuration"
+    },
+    {
+      "id": "NFR4.2",
+      "status": "OK",
+      "target": "Key provider and expiry monitoring"
+    },
+    {
+      "id": "NFR9.1",
+      "status": "OK",
+      "target": "Shared release image and migration artifact"
+    },
+    {
+      "id": "NFR7.1",
+      "status": "OK",
+      "target": "CI/CD stages 1 and 3"
+    },
+    {
+      "id": "NFR7.2",
+      "status": "OK",
+      "target": "CI/CD stages 2 and 3"
+    },
+    {
+      "id": "NFR8.1",
+      "status": "N/A",
+      "target": "Accessibility is verified at the browser UI layer"
+    },
+    {
+      "id": "NFR10.1",
+      "status": "N/A",
+      "target": "Onboarding and findings tracking are product and release measures"
+    }
+  ]
+}

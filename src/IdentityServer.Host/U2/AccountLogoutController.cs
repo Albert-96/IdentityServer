@@ -1,4 +1,3 @@
-using System.Security.Cryptography.X509Certificates;
 using System.Text.Encodings.Web;
 using IdentityServer.Application.Audit;
 using IdentityServer.Application.Authorization;
@@ -16,8 +15,6 @@ using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 
 namespace IdentityServer.Host.U2;
-
-internal sealed record IssuerLogoutKey(X509Certificate2 Certificate);
 
 [ApiController]
 [RequestSizeLimit(32768)]
@@ -137,7 +134,7 @@ public sealed class AccountLogoutController : ControllerBase
         {
             ValidIssuer = Service<IssuerSettings>().Issuer,
             ValidateAudience = false,
-            IssuerSigningKey = new X509SecurityKey(Service<IssuerLogoutKey>().Certificate),
+            IssuerSigningKeys = Service<IssuerSigningKeys>().AllVerificationKeys(Service<TimeProvider>().GetUtcNow()),
             RequireSignedTokens = true,
             ValidateIssuerSigningKey = true,
         });

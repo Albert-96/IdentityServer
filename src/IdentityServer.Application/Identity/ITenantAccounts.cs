@@ -9,6 +9,8 @@ public interface ITenantAccounts
         FindByNameAsync(tenantId, normalizedEmail, cancellationToken);
     Task<TenantUser?> FindByIdAsync(Guid tenantId, Guid userId, CancellationToken cancellationToken);
     Task<bool> HasRegistrationPermissionAsync(Guid tenantId, Guid userId, CancellationToken cancellationToken);
+    Task<bool> HasClientCredentialPermissionAsync(Guid tenantId, Guid userId, CancellationToken cancellationToken) =>
+        Task.FromResult(false);
     Task<bool> HasAccountAdministrationPermissionAsync(Guid tenantId, Guid userId, CancellationToken cancellationToken) =>
         Task.FromResult(false);
 }

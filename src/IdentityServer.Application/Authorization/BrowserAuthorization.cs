@@ -10,14 +10,24 @@ public sealed class BrowserAuthorization(IClientRegistry clients, TimeProvider c
     {
         if (request.Status is not (BrowserRequestStatus.Pending or BrowserRequestStatus.CodeIssued) ||
             request.Expiry <= clock.GetUtcNow() ||
-            !IsS256Challenge(request.CodeChallenge) ||
             (request.TenantId is { } fixedTenant && fixedTenant != tenantId))
         {
             return null;
         }
 
         var client = await clients.FindAsync(tenantId, request.ClientId, cancellationToken);
+        if (request.DeviceVerification is { TransactionId: var transactionId })
+        {
+            return transactionId != Guid.Empty && request.Status == BrowserRequestStatus.Pending &&
+                request.TenantId == tenantId && client?.TenantId == tenantId && request.ApplicationId == client.ApplicationId &&
+                client.Grants.Contains("urn:ietf:params:oauth:grant-type:device_code", StringComparer.Ordinal) &&
+                request.Scopes.All(scope => scope == "openid" || client.Scopes.Contains(scope, StringComparer.Ordinal))
+                ? client
+                : null;
+        }
+
         if (client?.TenantId != tenantId ||
+            !IsS256Challenge(request.CodeChallenge) ||
             !client.RedirectUris.Contains(request.RedirectUri, StringComparer.Ordinal) ||
             !client.Grants.Contains("authorization_code", StringComparer.Ordinal) ||
             request.Scopes.Any(scope => scope != "openid" && !client.Scopes.Contains(scope, StringComparer.Ordinal)))

@@ -5,6 +5,7 @@ using IdentityServer.Application.Tenants;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace IdentityServer.Infrastructure.Persistence;
 
@@ -18,6 +19,7 @@ public static class PersistenceRegistration
 
     private static OpenIddictBuilder AddIdentityServerPersistence(this IServiceCollection services, Func<IServiceProvider, string?> catalogConnectionString)
     {
+        services.TryAddSingleton(TimeProvider.System);
         services.AddScoped<TenantBinding>();
         services.AddScoped<TenantSessionBinding>();
         services.AddScoped<TenantFrameworkWrites>();
@@ -30,6 +32,7 @@ public static class PersistenceRegistration
         services.AddScoped<IAccountProofStore>(provider => provider.GetRequiredService<TenantAccountStore>());
         services.AddScoped<IAccountUserStore>(provider => provider.GetRequiredService<TenantAccountStore>());
         services.AddScoped<IClientRegistry, ClientRegistry>();
+        services.AddScoped<IClientCredentials, ClientCredentialStore>();
         services.AddScoped<IAuthorizationSubjectData, AuthorizationSubjectData>();
         services.AddScoped<IAccountAuthorizationStore, AccountAuthorizationStore>();
         services.AddScoped<PrivacyStore>();
@@ -56,6 +59,7 @@ public static class PersistenceRegistration
 
             // The default manager cache uses client identifiers without a tenant key.
             options.DisableEntityCaching()
+                .ReplaceApplicationManager<TenantApplication, TenantApplicationManager>()
                 .ReplaceAuthorizationStore<TenantGrant, TenantGrantStore>(ServiceLifetime.Scoped)
                 .ReplaceTokenStore<TenantToken, TenantTokenStore>(ServiceLifetime.Scoped);
         });

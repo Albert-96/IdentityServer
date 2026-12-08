@@ -1,0 +1,284 @@
+{
+  "stage": "code-generation",
+  "unit": "u3-oauth-and-token-policies",
+  "upstream_ids": [
+    "AC3.4.1",
+    "AC3.4.2",
+    "AC3.4.3",
+    "AC3.4.4",
+    "AC3.4.5",
+    "AC3.5.1",
+    "AC4.1.1",
+    "AC4.2.1",
+    "AC4.3.1",
+    "AC4.4.1",
+    "AC4.5.1",
+    "AC4.6.1",
+    "AC5.5.1",
+    "AC5.5.2",
+    "AC5.5.3",
+    "AC5.5.4",
+    "AC6.2.1",
+    "NFR2.1",
+    "NFR2.2",
+    "NFR2.3",
+    "NFR1.1",
+    "NFR1.2",
+    "NFR1.3",
+    "NFR1.4",
+    "NFR1.5",
+    "NFR1.6",
+    "NFR6.1",
+    "NFR3.1",
+    "NFR3.2",
+    "NFR3.3",
+    "NFR4.1",
+    "NFR4.2",
+    "NFR9.1",
+    "BR1.1",
+    "BR1.2",
+    "BR1.3",
+    "BR2.1",
+    "BR2.2",
+    "BR2.3",
+    "BR2.4",
+    "BR3.1",
+    "BR3.2",
+    "BR3.3",
+    "BR4.1",
+    "BR4.2",
+    "BR4.3"
+  ],
+  "coverage": [
+    {
+      "id": "AC3.4.1",
+      "status": "N/A",
+      "target": "Consent ownership is assigned to U2."
+    },
+    {
+      "id": "AC3.4.2",
+      "status": "N/A",
+      "target": "Grant listing and user revocation are assigned to U2. U3 covers opaque status in AC3.4.4."
+    },
+    {
+      "id": "AC3.4.3",
+      "status": "N/A",
+      "target": "Session management and logout are assigned to U2. U3 covers opaque status in AC3.4.4."
+    },
+    {
+      "id": "AC3.4.4",
+      "status": "OK",
+      "target": "tests/IdentityServer.U3.IntegrationTests/ClientCredentialsTests.cs"
+    },
+    {
+      "id": "AC3.4.5",
+      "status": "N/A",
+      "target": "Interactive session cookie lifetime is assigned to U2."
+    },
+    {
+      "id": "AC3.5.1",
+      "status": "OK",
+      "target": "tests/IdentityServer.U3.IntegrationTests/DeviceProtocolTests.cs"
+    },
+    {
+      "id": "AC4.1.1",
+      "status": "OK",
+      "target": "tests/IdentityServer.U3.IntegrationTests/PublicClientTests.cs"
+    },
+    {
+      "id": "AC4.2.1",
+      "status": "OK",
+      "target": "tests/IdentityServer.U3.IntegrationTests/PublicClientTests.cs"
+    },
+    {
+      "id": "AC4.3.1",
+      "status": "OK",
+      "target": "tests/IdentityServer.U3.IntegrationTests/ClientCredentialsTests.cs"
+    },
+    {
+      "id": "AC4.4.1",
+      "status": "OK",
+      "target": "tests/IdentityServer.U3.IntegrationTests/DeviceProtocolTests.cs"
+    },
+    {
+      "id": "AC4.5.1",
+      "status": "OK",
+      "target": "tests/IdentityServer.U3.IntegrationTests/ClientAssertionTests.cs"
+    },
+    {
+      "id": "AC4.6.1",
+      "status": "OK",
+      "target": "tests/IdentityServer.U3.IntegrationTests/PublicClientTests.cs"
+    },
+    {
+      "id": "AC5.5.1",
+      "status": "OK",
+      "target": "tests/IdentityServer.U3.IntegrationTests/RevocationAuditTests.cs"
+    },
+    {
+      "id": "AC5.5.2",
+      "status": "N/A",
+      "target": "Durable collection and delivery recovery are assigned to U5."
+    },
+    {
+      "id": "AC5.5.3",
+      "status": "OK",
+      "target": "tests/IdentityServer.U3.IntegrationTests/ClientSecretRotationTests.cs"
+    },
+    {
+      "id": "AC5.5.4",
+      "status": "N/A",
+      "target": "Administrative and support actor events are assigned to U4."
+    },
+    {
+      "id": "AC6.2.1",
+      "status": "Deferred",
+      "target": "We can skip these tests for now as infra is not setup yet. Right now we have only local setup in my computer."
+    },
+    {
+      "id": "NFR2.1",
+      "status": "Deferred",
+      "target": "We can skip these tests for now as infra is not setup yet. Right now we have only local setup in my computer."
+    },
+    {
+      "id": "NFR2.2",
+      "status": "Deferred",
+      "target": "We can skip these tests for now as infra is not setup yet. Right now we have only local setup in my computer."
+    },
+    {
+      "id": "NFR2.3",
+      "status": "Deferred",
+      "target": "We can skip these tests for now as infra is not setup yet. Right now we have only local setup in my computer."
+    },
+    {
+      "id": "NFR1.1",
+      "status": "OK",
+      "target": "tests/IdentityServer.U3.IntegrationTests/PublicClientTests.cs"
+    },
+    {
+      "id": "NFR1.2",
+      "status": "OK",
+      "target": "tests/IdentityServer.U3.IntegrationTests/DeviceProtocolTests.cs"
+    },
+    {
+      "id": "NFR1.3",
+      "status": "OK",
+      "target": "tests/IdentityServer.U3.IntegrationTests/ProtectedResourceTests.cs"
+    },
+    {
+      "id": "NFR1.4",
+      "status": "OK",
+      "target": "tests/IdentityServer.U3.IntegrationTests/ClientCredentialsTests.cs"
+    },
+    {
+      "id": "NFR1.5",
+      "status": "OK",
+      "target": "tests/IdentityServer.U3.IntegrationTests/DeviceProtocolTests.cs"
+    },
+    {
+      "id": "NFR1.6",
+      "status": "OK",
+      "target": "src/IdentityServer.Host/U1/IssuerSigningKeys.cs"
+    },
+    {
+      "id": "NFR6.1",
+      "status": "OK",
+      "target": "src/IdentityServer.Infrastructure/Persistence/AuthorizationSubjectData.cs"
+    },
+    {
+      "id": "NFR3.1",
+      "status": "Deferred",
+      "target": "We can skip these tests for now as infra is not setup yet. Right now we have only local setup in my computer."
+    },
+    {
+      "id": "NFR3.2",
+      "status": "Deferred",
+      "target": "We can skip these tests for now as infra is not setup yet. Right now we have only local setup in my computer."
+    },
+    {
+      "id": "NFR3.3",
+      "status": "Deferred",
+      "target": "We can skip these tests for now as infra is not setup yet. Right now we have only local setup in my computer."
+    },
+    {
+      "id": "NFR4.1",
+      "status": "Deferred",
+      "target": "We can skip these tests for now as infra is not setup yet. Right now we have only local setup in my computer."
+    },
+    {
+      "id": "NFR4.2",
+      "status": "OK",
+      "target": "tests/IdentityServer.U3.IntegrationTests/SigningRotationTests.cs"
+    },
+    {
+      "id": "NFR9.1",
+      "status": "OK",
+      "target": "tests/IdentityServer.U1.IntegrationTests/TenantPersistenceTests.cs"
+    },
+    {
+      "id": "BR1.1",
+      "status": "OK",
+      "target": "tests/IdentityServer.U3.IntegrationTests/PublicClientTests.cs"
+    },
+    {
+      "id": "BR1.2",
+      "status": "OK",
+      "target": "tests/IdentityServer.U3.IntegrationTests/ClientCredentialsTests.cs"
+    },
+    {
+      "id": "BR1.3",
+      "status": "OK",
+      "target": "tests/IdentityServer.U3.IntegrationTests/DeviceProtocolTests.cs"
+    },
+    {
+      "id": "BR2.1",
+      "status": "OK",
+      "target": "tests/IdentityServer.U3.IntegrationTests/ClientAssertionTests.cs"
+    },
+    {
+      "id": "BR2.2",
+      "status": "OK",
+      "target": "src/IdentityServer.Host/U1/TokenExchangeRouting.cs"
+    },
+    {
+      "id": "BR2.3",
+      "status": "OK",
+      "target": "tests/IdentityServer.U3.IntegrationTests/ProtectedResourceTests.cs"
+    },
+    {
+      "id": "BR2.4",
+      "status": "OK",
+      "target": "tests/IdentityServer.U3.IntegrationTests/ClientSecretRotationTests.cs"
+    },
+    {
+      "id": "BR3.1",
+      "status": "OK",
+      "target": "tests/IdentityServer.U3.IntegrationTests/ProtectedResourceTests.cs"
+    },
+    {
+      "id": "BR3.2",
+      "status": "OK",
+      "target": "src/IdentityServer.Host/U1/TokenAdministrationRouting.cs"
+    },
+    {
+      "id": "BR3.3",
+      "status": "OK",
+      "target": "tests/IdentityServer.U3.IntegrationTests/PublicClientTests.cs"
+    },
+    {
+      "id": "BR4.1",
+      "status": "OK",
+      "target": "tests/IdentityServer.U3.IntegrationTests/DeviceProtocolTests.cs"
+    },
+    {
+      "id": "BR4.2",
+      "status": "OK",
+      "target": "tests/IdentityServer.U3.IntegrationTests/SigningRotationTests.cs"
+    },
+    {
+      "id": "BR4.3",
+      "status": "OK",
+      "target": "tests/IdentityServer.U3.IntegrationTests/RevocationAuditTests.cs"
+    }
+  ]
+}

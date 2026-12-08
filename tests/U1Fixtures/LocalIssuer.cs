@@ -13,6 +13,8 @@ using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.JsonWebTokens;
+using Microsoft.IdentityModel.Tokens;
 
 namespace IdentityServer.U1.Fixtures;
 
@@ -26,6 +28,7 @@ internal sealed class LocalIssuer : IAsyncDisposable
     private readonly string runId = Guid.NewGuid().ToString("N");
     private readonly string redisEndpoint;
     private Dictionary<string, string>? issuerEnvironment;
+    private (string Path, string Password, string KeyId)? resourceEncryption;
     private LocalProcess? primary;
     private bool disposed;
 
@@ -55,6 +58,8 @@ internal sealed class LocalIssuer : IAsyncDisposable
     public string ApiUri { get; } = LocalHttpsUri();
     public string Scope => "sample.read";
     public string Audience => "sample-api";
+    public string ResourceEncryptionKeyId => resourceEncryption?.KeyId
+        ?? throw new InvalidOperationException("Start the fixture issuer before reading the resource encryption key.");
     public string Callback => ClientUri + "signin-oidc";
     public string Diagnostics => string.Join(Environment.NewLine, processes.Select(process => process.Details));
 
@@ -78,6 +83,15 @@ internal sealed class LocalIssuer : IAsyncDisposable
         var signing = WriteCertificate("signing", X509KeyUsageFlags.DigitalSignature, certificatePassword);
         var encryption = WriteCertificate("encryption", X509KeyUsageFlags.KeyEncipherment | X509KeyUsageFlags.DataEncipherment,
             certificatePassword);
+        var resourcePassword = Convert.ToHexString(RandomNumberGenerator.GetBytes(20));
+        var resourcePfx = WriteCertificate("resource-encryption", X509KeyUsageFlags.KeyEncipherment, resourcePassword);
+        var resourcePublicPath = Path.Combine(temporary.FullName, "resource-encryption.cer");
+        using (var certificate = X509CertificateLoader.LoadPkcs12FromFile(resourcePfx, resourcePassword))
+        {
+            await File.WriteAllBytesAsync(resourcePublicPath, certificate.Export(X509ContentType.Cert));
+            resourceEncryption = (resourcePfx, resourcePassword, certificate.Thumbprint);
+        }
+
         var keyRing = Directory.CreateDirectory(Path.Combine(temporary.FullName, "keys"));
         var environment = new Dictionary<string, string>
         {
@@ -86,6 +100,9 @@ internal sealed class LocalIssuer : IAsyncDisposable
             ["IdentityServer__Deployment"] = $"identityserver:test:{runId}", ["IdentityServer__KeyRingPath"] = keyRing.FullName,
             ["IdentityServer__SigningCertificatePath"] = signing, ["IdentityServer__SigningCertificatePassword"] = certificatePassword,
             ["IdentityServer__EncryptionCertificatePath"] = encryption, ["IdentityServer__EncryptionCertificatePassword"] = certificatePassword,
+            ["IdentityServer__ResourceEncryptionCertificates__0__TenantId"] = TenantId.ToString(),
+            ["IdentityServer__ResourceEncryptionCertificates__0__Audience"] = Audience,
+            ["IdentityServer__ResourceEncryptionCertificates__0__PublicCertificatePath"] = resourcePublicPath,
             ["IdentityServer__UiPath"] = Path.Combine(workspace, "src", "IdentityServer.Ui", "dist", "browser"),
         };
         if (otlpEndpoint is not null)
@@ -141,6 +158,16 @@ internal sealed class LocalIssuer : IAsyncDisposable
         await action(provider);
     }
 
+    internal JsonWebToken ReadIssuerProtectedToken(string token)
+    {
+        var settings = issuerEnvironment ?? throw new InvalidOperationException("Start the fixture issuer first.");
+        using var certificate = X509CertificateLoader.LoadPkcs12FromFile(settings["IdentityServer__EncryptionCertificatePath"],
+            settings["IdentityServer__EncryptionCertificatePassword"]);
+        var decrypted = new JsonWebTokenHandler().DecryptToken(new JsonWebToken(token),
+            new TokenValidationParameters { TokenDecryptionKey = new X509SecurityKey(certificate) });
+        return new JsonWebToken(decrypted);
+    }
+
     public async Task<int> InitializeErasureLedgerAsync()
     {
         var environment = issuerEnvironment ?? throw new InvalidOperationException("Start the fixture issuer before provisioning its tenant.");
@@ -163,12 +190,7 @@ internal sealed class LocalIssuer : IAsyncDisposable
 
     private async Task StartSampleProcessesAsync(string clientId, string clientSecret)
     {
-        var api = StartProject("samples", "IdentityServer.SampleApi", ApiUri, new Dictionary<string, string>
-        {
-            ["Sample__Issuer"] = BaseUri, ["Sample__Audience"] = Audience, ["Sample__Scope"] = Scope,
-            ["Sample__TenantId"] = TenantId.ToString(), ["Sample__OtherTenantId"] = OtherTenantId.ToString(),
-        });
-        await api.WaitForReadyAsync(new Uri(ApiUri + "resource"), HttpStatusCode.Unauthorized);
+        await StartSampleResourceAsync();
 
         var client = StartProject("samples", "IdentityServer.SampleClient", ClientUri, new Dictionary<string, string>
         {
@@ -177,6 +199,35 @@ internal sealed class LocalIssuer : IAsyncDisposable
             ["Sample__EnableInvalidVerifierScenario"] = "true",
         });
         await client.WaitForReadyAsync(new Uri(ClientUri), HttpStatusCode.OK);
+    }
+
+    public async Task StartSampleResourceAsync(string validationMode = "jwt", string? introspectionClient = null,
+        string? introspectionSecret = null, bool requireProof = false)
+    {
+        var source = issuerEnvironment ?? throw new InvalidOperationException("Start the issuer before its sample API.");
+        var environment = new Dictionary<string, string>
+        {
+            ["Sample__Issuer"] = BaseUri, ["Sample__Audience"] = Audience, ["Sample__Scope"] = Scope,
+            ["Sample__TenantId"] = TenantId.ToString(), ["Sample__OtherTenantId"] = OtherTenantId.ToString(),
+            ["Sample__PublicOrigin"] = ApiUri, ["Sample__ReplayRedis"] = redisEndpoint,
+            ["Sample__ReplayNamespace"] = source["IdentityServer__Deployment"], ["Sample__ValidationMode"] = validationMode,
+            ["Sample__RequireDPoP"] = requireProof ? "true" : "false",
+        };
+        if (validationMode == "jwe")
+        {
+            var key = resourceEncryption ?? throw new InvalidOperationException("The fixture resource key is not configured.");
+            environment["Sample__DecryptionCertificatePath"] = key.Path;
+            environment["Sample__DecryptionCertificatePassword"] = key.Password;
+        }
+        else if (validationMode == "introspection")
+        {
+            environment["Sample__IntrospectionClientId"] = introspectionClient!;
+            environment["Sample__IntrospectionClientSecret"] = introspectionSecret!;
+            environment["Sample__TenantHint"] = Organization;
+        }
+
+        var api = StartProject("samples", "IdentityServer.SampleApi", ApiUri, environment);
+        await api.WaitForReadyAsync(new Uri(ApiUri + "resource"), HttpStatusCode.Unauthorized);
     }
 
     private async Task SeedAsync()
@@ -239,6 +290,7 @@ internal sealed class LocalIssuer : IAsyncDisposable
 
     private void DeleteFixtureFiles()
     {
+        File.Delete(Path.Combine(temporary.FullName, "resource-encryption.cer"));
         foreach (var file in temporary.GetFiles("*.pfx"))
         {
             file.Delete();

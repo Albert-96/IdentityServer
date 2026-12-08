@@ -46,10 +46,15 @@ public sealed class AuditSubmissionService(IAuditSink sink)
                 && entry.CrudAction == AuditAction.Create && entry.ObjectType == AuditObjectType.Client
                 && entry.TargetTenantId.HasValue && entry.ActorUserId.HasValue &&
                 (entry.Outcome != AuditOutcome.Succeeded || entry.ObjectId.HasValue),
+            AuditEventType.ClientCredentialChanged => IsAccountMutation(entry, AuditObjectType.Client) &&
+                entry.CrudAction == AuditAction.Update,
             AuditEventType.FactorChanged => IsAccountMutation(entry, AuditObjectType.Authenticator) &&
                 entry.CrudAction is AuditAction.Create or AuditAction.Update or AuditAction.Delete,
-            AuditEventType.TokenRevocation => IsAccountMutation(entry, AuditObjectType.AuthorizationGrant, AuditObjectType.Session) &&
-                entry.CrudAction == AuditAction.Revoke,
+            AuditEventType.TokenRevocation => entry.CrudAction == AuditAction.Revoke &&
+                (IsAccountMutation(entry, AuditObjectType.AuthorizationGrant, AuditObjectType.Session) ||
+                 entry.Scope == AuditScope.Tenant && entry.ObjectType == AuditObjectType.Token && entry.ObjectId.HasValue &&
+                 entry.ActorUserId is null && entry.AuthMethod is null && entry.SafeReasonCode is null &&
+                 entry.Outcome == AuditOutcome.Succeeded),
             AuditEventType.AccountAdministration => IsAccountMutation(entry, AuditObjectType.Invitation, AuditObjectType.Account,
                 AuditObjectType.IdentityProvider, AuditObjectType.PrivacyRequest) &&
                 entry.CrudAction is AuditAction.Create or AuditAction.Update or AuditAction.Delete,

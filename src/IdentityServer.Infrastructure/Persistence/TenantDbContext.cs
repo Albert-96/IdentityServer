@@ -22,6 +22,8 @@ public sealed partial class TenantDbContext(DbContextOptions<TenantDbContext> op
         modelBuilder.UseOpenIddict<TenantApplication, TenantGrant, TenantScope, TenantToken, Guid>();
         ConfigureApplicationModel(modelBuilder);
         ConfigureProtocolModel(modelBuilder);
+        ConfigureClientCredentialModel(modelBuilder);
+        ConfigureDeviceAuthorizationModel(modelBuilder);
         ConfigureAccountModel(modelBuilder);
     }
 
@@ -53,6 +55,7 @@ public sealed partial class TenantDbContext(DbContextOptions<TenantDbContext> op
         resources.HasIndex(resource => new { resource.TenantId, resource.Name }).IsUnique();
         resources.Property(resource => resource.Name).HasMaxLength(128);
         resources.Property(resource => resource.TokenPolicy).HasMaxLength(32);
+        resources.Property(resource => resource.RequireDPoP).HasDefaultValue(false);
         resources.HasQueryFilter(resource => resource.TenantId == CurrentTenantId);
     }
 

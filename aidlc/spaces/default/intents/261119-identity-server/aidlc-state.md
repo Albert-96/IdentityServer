@@ -95,11 +95,20 @@
 
 
 
-- **Active Unit**: u3-oauth-and-token-policies
 
-- **Unit Stage**: functional-design
 
-- **Unit State**: in-progress
+
+
+
+
+
+
+
+
+
+
+
+
 
 ## Phase Progress
 <!-- Status values: Pending, Active, Verified, Skipped -->
@@ -161,7 +170,7 @@
 - **Current Stage**: functional-design
 - **Next Stage**: nfr-requirements
 - **Status**: Running
-- **Last Updated**: 2026-12-07T07:54:24Z
+- **Last Updated**: 2026-12-08T12:59:42Z
 
 - **Construction Autonomy Mode**: autonomous
 

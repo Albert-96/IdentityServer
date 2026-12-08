@@ -70,7 +70,7 @@ public sealed class SignInController : ControllerBase
             return BrowserResponses.AntiforgeryRejected();
         }
 
-        if (await RequestAsync(context, flowId, state, protection) is not { } original)
+        if (await RequestAsync(context, flowId, state, protection) is not { DeviceVerification: null } original)
         {
             return Expired();
         }
@@ -170,7 +170,7 @@ public sealed class SignInController : ControllerBase
             return BrowserResponses.AntiforgeryRejected();
         }
 
-        if (await RequestAsync(context, flowId, state, protection) is not { } request ||
+        if (await RequestAsync(context, flowId, state, protection) is not { DeviceVerification: null } request ||
             await BrowserResponses.SignedInSessionAsync(context, state, clock) is not { } session ||
             !BrowserAuthorization.IsBoundToSession(request, session, clock.GetUtcNow()) ||
             await route.BindActiveAsync(session.TenantId, context.RequestAborted) is null)

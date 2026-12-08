@@ -15,7 +15,15 @@ public sealed class AuthorizationSubjectData(TenantDbContext database, TenantBin
         VerifyScope(request);
         var grants = Grants(request).Select(grant => new { grant.Id, Kind = "grant", grant.Status, Expiry = (DateTime?)null });
         var tokens = Tokens(request).Select(token => new { token.Id, Kind = "token", token.Status, Expiry = token.ExpirationDate });
-        var query = grants.Concat(tokens);
+        var devices = Devices(request).Select(device => new
+        {
+            Id = device.TransactionId,
+            Kind = "device",
+            Status = (string?)(device.Status == IdentityServer.Domain.Authorization.DeviceAuthorizationStatus.Approved ? "approved" :
+                device.Status == IdentityServer.Domain.Authorization.DeviceAuthorizationStatus.Consumed ? "consumed" : "denied"),
+            Expiry = (DateTime?)device.ExpiresAt.UtcDateTime,
+        });
+        var query = grants.Concat(tokens).Concat(devices);
         if (cursor is { } after)
         {
             query = query.Where(record => record.Id.CompareTo(after) > 0);
@@ -33,11 +41,14 @@ public sealed class AuthorizationSubjectData(TenantDbContext database, TenantBin
     {
         VerifyScope(request);
         await using var transaction = await database.Database.BeginTransactionAsync(IsolationLevel.Serializable, cancellationToken);
+        var deviceCutoff = new DateTimeOffset(DateTime.SpecifyKind(retentionCutoffUtc, DateTimeKind.Utc));
         var tokens = await Tokens(request).Where(token => token.ExpirationDate <= retentionCutoffUtc).ExecuteDeleteAsync(cancellationToken);
+        tokens += await Devices(request).Where(device => device.ExpiresAt <= deviceCutoff).ExecuteDeleteAsync(cancellationToken);
         var grants = await Grants(request)
             .Where(grant => grant.CreationDate <= retentionCutoffUtc && !grant.Tokens.Any())
             .ExecuteDeleteAsync(cancellationToken);
-        var retained = await Tokens(request).AnyAsync(cancellationToken) || await Grants(request).AnyAsync(cancellationToken);
+        var retained = await Tokens(request).AnyAsync(cancellationToken) || await Grants(request).AnyAsync(cancellationToken) ||
+            await Devices(request).AnyAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
         return new AuthorizationErasureResult(request.RequestId, grants, tokens, retained);
     }
@@ -53,6 +64,9 @@ public sealed class AuthorizationSubjectData(TenantDbContext database, TenantBin
         await Tokens(request).Where(token => token.Status != Statuses.Revoked).ExecuteUpdateAsync(
             set => set.SetProperty(token => token.Status, Statuses.Revoked)
                 .SetProperty(token => token.ConcurrencyToken, revision), cancellationToken);
+        await Devices(request).Where(device => device.Status == IdentityServer.Domain.Authorization.DeviceAuthorizationStatus.Approved)
+            .ExecuteUpdateAsync(set => set.SetProperty(device => device.Status,
+                IdentityServer.Domain.Authorization.DeviceAuthorizationStatus.Denied), cancellationToken);
         await transaction.CommitAsync(cancellationToken);
     }
 
@@ -64,6 +78,9 @@ public sealed class AuthorizationSubjectData(TenantDbContext database, TenantBin
         var subject = request.SubjectId.ToString();
         return database.Tokens.Where(token => token.TenantId == request.TenantId && token.Subject == subject);
     }
+
+    private IQueryable<DeviceAuthorizationTransaction> Devices(VerifiedSubjectRequest request) =>
+        database.DeviceAuthorizations.Where(device => device.TenantId == request.TenantId && device.UserId == request.SubjectId);
 
     private void VerifyScope(VerifiedSubjectRequest request)
     {

@@ -1,0 +1,277 @@
+{
+  "stage": "code-generation",
+  "unit": "u3-oauth-and-token-policies",
+  "version": 1,
+  "writes": [
+    {
+      "path": "IdentityServer.slnx"
+    },
+    {
+      "path": "samples/IdentityServer.SampleClient/Program.cs"
+    },
+    {
+      "path": "samples/IdentityServer.SampleApi/IdentityServer.SampleApi.csproj"
+    },
+    {
+      "path": "samples/IdentityServer.SampleApi/Program.cs"
+    },
+    {
+      "path": "samples/IdentityServer.SampleApi/ResourceAccessPolicy.cs"
+    },
+    {
+      "path": "samples/IdentityServer.SampleApi/packages.lock.json"
+    },
+    {
+      "path": "src/IdentityServer.Application/Audit/AuditSubmissionService.cs"
+    },
+    {
+      "path": "src/IdentityServer.Application/Authorization/BrowserAuthorization.cs"
+    },
+    {
+      "path": "src/IdentityServer.Application/Authorization/ISharedAuthorizationState.cs"
+    },
+    {
+      "path": "src/IdentityServer.Application/ClientRegistry/IClientRegistry.cs"
+    },
+    {
+      "path": "src/IdentityServer.Application/ClientRegistry/RegisterClient.cs"
+    },
+    {
+      "path": "src/IdentityServer.Application/Identity/ITenantAccounts.cs"
+    },
+    {
+      "path": "src/IdentityServer.Domain/AdminPermissions/AdminRoleGrant.cs"
+    },
+    {
+      "path": "src/IdentityServer.Domain/Audit/AuditEvent.cs"
+    },
+    {
+      "path": "src/IdentityServer.Domain/Authorization/BrowserAuthorizationRequest.cs"
+    },
+    {
+      "path": "src/IdentityServer.Domain/ClientRegistry/ApiResource.cs"
+    },
+    {
+      "path": "src/IdentityServer.Host/Program.cs"
+    },
+    {
+      "path": "src/IdentityServer.Host/U1/AuthorizationCodeRouting.cs"
+    },
+    {
+      "path": "src/IdentityServer.Host/U1/BrowserFlowMiddleware.cs"
+    },
+    {
+      "path": "src/IdentityServer.Host/U1/IssuerApplication.cs"
+    },
+    {
+      "path": "src/IdentityServer.Host/U1/IssuerSettings.cs"
+    },
+    {
+      "path": "src/IdentityServer.Host/U1/ProtocolController.cs"
+    },
+    {
+      "path": "src/IdentityServer.Host/U1/SignInController.cs"
+    },
+    {
+      "path": "src/IdentityServer.Host/U2/AccountBrowserSignIn.cs"
+    },
+    {
+      "path": "src/IdentityServer.Host/U2/AccountLogoutController.cs"
+    },
+    {
+      "path": "src/IdentityServer.Infrastructure/Persistence/AccountAuthorizationStore.cs"
+    },
+    {
+      "path": "src/IdentityServer.Infrastructure/Persistence/AuthorizationSubjectData.cs"
+    },
+    {
+      "path": "src/IdentityServer.Infrastructure/Persistence/ClientRegistry.cs"
+    },
+    {
+      "path": "src/IdentityServer.Infrastructure/Persistence/Migrations/Tenant/TenantDbContextModelSnapshot.cs"
+    },
+    {
+      "path": "src/IdentityServer.Infrastructure/Persistence/PersistenceRegistration.cs"
+    },
+    {
+      "path": "src/IdentityServer.Infrastructure/Persistence/TenantAccounts.cs"
+    },
+    {
+      "path": "src/IdentityServer.Infrastructure/Persistence/TenantDbContext.cs"
+    },
+    {
+      "path": "src/IdentityServer.Infrastructure/Persistence/TenantFrameworkStores.cs"
+    },
+    {
+      "path": "src/IdentityServer.Infrastructure/ServiceRegistration.cs"
+    },
+    {
+      "path": "src/IdentityServer.Infrastructure/SharedState/RedisAuthorizationState.cs"
+    },
+    {
+      "path": "tests/IdentityServer.U1.IntegrationTests/TenantPersistenceTests.cs"
+    },
+    {
+      "path": "tests/IdentityServer.U1.Tests/packages.lock.json"
+    },
+    {
+      "path": "tests/U1Fixtures/IssuerHttp.cs"
+    },
+    {
+      "path": "tests/U1Fixtures/LocalIssuer.cs"
+    },
+    {
+      "path": "samples/IdentityServer.SampleApi/ResourceCredential.cs"
+    },
+    {
+      "path": "samples/IdentityServer.SampleApi/ResourceIntrospection.cs"
+    },
+    {
+      "path": "src/IdentityServer.Application/Authorization/DPoPProofValidator.cs"
+    },
+    {
+      "path": "src/IdentityServer.Application/Authorization/ResourceTokenAuthorization.cs"
+    },
+    {
+      "path": "src/IdentityServer.Application/ClientRegistry/IClientCredentials.cs"
+    },
+    {
+      "path": "src/IdentityServer.Domain/Authorization/DeviceAuthorizationState.cs"
+    },
+    {
+      "path": "src/IdentityServer.Domain/Authorization/OAuthTokenPolicy.cs"
+    },
+    {
+      "path": "src/IdentityServer.Domain/Authorization/RefreshTokenWindow.cs"
+    },
+    {
+      "path": "src/IdentityServer.Host/U1/ClientAssertionAuthentication.cs"
+    },
+    {
+      "path": "src/IdentityServer.Host/U1/ClientCredentialsController.cs"
+    },
+    {
+      "path": "src/IdentityServer.Host/U1/ClientTokenRevocation.cs"
+    },
+    {
+      "path": "src/IdentityServer.Host/U1/DeviceProtocolRouting.cs"
+    },
+    {
+      "path": "src/IdentityServer.Host/U1/DeviceVerificationController.cs"
+    },
+    {
+      "path": "src/IdentityServer.Host/U1/IssuerSigningKeys.cs"
+    },
+    {
+      "path": "src/IdentityServer.Host/U1/PushedAuthorizationRouting.cs"
+    },
+    {
+      "path": "src/IdentityServer.Host/U1/RefreshTokenExpiration.cs"
+    },
+    {
+      "path": "src/IdentityServer.Host/U1/ResourceEncryptedAccessToken.cs"
+    },
+    {
+      "path": "src/IdentityServer.Host/U1/ResourceEncryptionKeys.cs"
+    },
+    {
+      "path": "src/IdentityServer.Host/U1/TokenAdministrationRouting.cs"
+    },
+    {
+      "path": "src/IdentityServer.Host/U1/TokenExchangeRouting.cs"
+    },
+    {
+      "path": "src/IdentityServer.Host/U1/TransactionalUserSignIn.cs"
+    },
+    {
+      "path": "src/IdentityServer.Host/U1/UserIdentityClaimPolicy.cs"
+    },
+    {
+      "path": "src/IdentityServer.Host/U1/UserInfoProtocol.cs"
+    },
+    {
+      "path": "src/IdentityServer.Infrastructure/Persistence/ClientCredentialStore.cs"
+    },
+    {
+      "path": "src/IdentityServer.Infrastructure/Persistence/DeviceAuthorizationStore.cs"
+    },
+    {
+      "path": "src/IdentityServer.Infrastructure/Persistence/DeviceAuthorizationTransaction.cs"
+    },
+    {
+      "path": "src/IdentityServer.Infrastructure/Persistence/Migrations/Tenant/20261208095822_DeviceAuthorization.Designer.cs"
+    },
+    {
+      "path": "src/IdentityServer.Infrastructure/Persistence/Migrations/Tenant/20261208095822_DeviceAuthorization.cs"
+    },
+    {
+      "path": "src/IdentityServer.Infrastructure/Persistence/Migrations/Tenant/20261208114624_ClientCredentials.Designer.cs"
+    },
+    {
+      "path": "src/IdentityServer.Infrastructure/Persistence/Migrations/Tenant/20261208114624_ClientCredentials.cs"
+    },
+    {
+      "path": "src/IdentityServer.Infrastructure/Persistence/Migrations/Tenant/20261208124305_ApiResourceProofPolicy.Designer.cs"
+    },
+    {
+      "path": "src/IdentityServer.Infrastructure/Persistence/Migrations/Tenant/20261208124305_ApiResourceProofPolicy.cs"
+    },
+    {
+      "path": "src/IdentityServer.Infrastructure/Persistence/TenantApplicationManager.cs"
+    },
+    {
+      "path": "src/IdentityServer.Infrastructure/Persistence/TenantClientCredential.cs"
+    },
+    {
+      "path": "tests/IdentityServer.U3.IntegrationTests/ClientAssertionTests.cs"
+    },
+    {
+      "path": "tests/IdentityServer.U3.IntegrationTests/ClientCredentialsTests.cs"
+    },
+    {
+      "path": "tests/IdentityServer.U3.IntegrationTests/ClientSecretRotationTests.cs"
+    },
+    {
+      "path": "tests/IdentityServer.U3.IntegrationTests/DeviceProtocolTests.cs"
+    },
+    {
+      "path": "tests/IdentityServer.U3.IntegrationTests/IdentityServer.U3.IntegrationTests.csproj"
+    },
+    {
+      "path": "tests/IdentityServer.U3.IntegrationTests/ProtectedResourceTests.cs"
+    },
+    {
+      "path": "tests/IdentityServer.U3.IntegrationTests/PublicClientTests.cs"
+    },
+    {
+      "path": "tests/IdentityServer.U3.IntegrationTests/RevocationAuditTests.cs"
+    },
+    {
+      "path": "tests/IdentityServer.U3.IntegrationTests/SigningRotationTests.cs"
+    },
+    {
+      "path": "tests/IdentityServer.U3.IntegrationTests/packages.lock.json"
+    },
+    {
+      "path": "tests/IdentityServer.U3.Tests/DPoPProofTests.cs"
+    },
+    {
+      "path": "tests/IdentityServer.U3.Tests/DeviceAuthorizationStateTests.cs"
+    },
+    {
+      "path": "tests/IdentityServer.U3.Tests/IdentityServer.U3.Tests.csproj"
+    },
+    {
+      "path": "tests/IdentityServer.U3.Tests/OAuthStateTests.cs"
+    },
+    {
+      "path": "tests/IdentityServer.U3.Tests/RefreshTokenWindowTests.cs"
+    },
+    {
+      "path": "tests/IdentityServer.U3.Tests/ResourceTokenAuthorizationTests.cs"
+    },
+    {
+      "path": "tests/IdentityServer.U3.Tests/packages.lock.json"
+    }
+  ]
+}

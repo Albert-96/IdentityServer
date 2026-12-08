@@ -7,6 +7,7 @@ public static class ResourceAccessPolicy
 {
     public static bool Allows(ClaimsPrincipal principal, Guid expectedTenant, string requiredScope) =>
         principal.Identity?.IsAuthenticated == true &&
+        !principal.HasClaim(claim => claim.Type == "cnf") &&
         Guid.TryParse(principal.FindFirstValue("tenant_id"), out var tenant) && tenant == expectedTenant &&
         principal.FindAll("scope").Any(claim =>
             claim.Value.Split(' ', StringSplitOptions.RemoveEmptyEntries).Contains(requiredScope, StringComparer.Ordinal));

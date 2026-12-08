@@ -20,7 +20,10 @@ public sealed class TenantPersistenceTests(SqlFixture fixture) : IClassFixture<S
         Assert.Single(await catalog.Database.GetAppliedMigrationsAsync());
         Assert.Collection(await tenantDatabase.Database.GetAppliedMigrationsAsync(),
             migration => Assert.EndsWith("_InitialTenant", migration),
-            migration => Assert.EndsWith("_Accounts", migration));
+            migration => Assert.EndsWith("_Accounts", migration),
+            migration => Assert.EndsWith("_DeviceAuthorization", migration),
+            migration => Assert.EndsWith("_ClientCredentials", migration),
+            migration => Assert.EndsWith("_ApiResourceProofPolicy", migration));
         Assert.Empty(await catalog.Database.GetPendingMigrationsAsync());
         Assert.Empty(await tenantDatabase.Database.GetPendingMigrationsAsync());
 

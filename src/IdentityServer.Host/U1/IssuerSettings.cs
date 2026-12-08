@@ -1,3 +1,5 @@
+using IdentityServer.Application.ClientRegistry;
+
 namespace IdentityServer.Host.U1;
 
 public sealed class IssuerSettings
@@ -8,8 +10,15 @@ public sealed class IssuerSettings
     public required string KeyRingPath { get; init; }
     public required string SigningCertificatePath { get; init; }
     public required string SigningCertificatePassword { get; init; }
+    public DateTimeOffset? SigningCertificatePublishedAt { get; init; }
+    public DateTimeOffset? SigningCertificateActivatedAt { get; init; }
+    public AdditionalSigningKey[] AdditionalSigningKeys { get; init; } = [];
+    public ResourceEncryptionCertificate[] ResourceEncryptionCertificates { get; init; } = [];
     public required string EncryptionCertificatePath { get; init; }
     public required string EncryptionCertificatePassword { get; init; }
+    public string InternalTenantOperationsAudience { get; init; } = "urn:identityserver:internal:tenant-operations";
+    public string EmployeeSupportScope { get; init; } = "employee-support";
+    public TimeSpan? ClientCredentialOverlap { get; init; }
     public Dictionary<string, string[]> FirstPartyExemptions { get; init; } = new(StringComparer.Ordinal);
 
     public bool AllowsConsentExemption(Guid tenantId, string clientId) =>
@@ -29,6 +38,27 @@ public sealed class IssuerSettings
             throw new InvalidOperationException("Configure a fixed HTTPS issuer origin and deployment-scoped backing state.");
         }
 
+        if (settings.ClientCredentialOverlap is { } overlap &&
+            (overlap <= TimeSpan.Zero || overlap > ClientCredentialPolicy.MaximumOverlap))
+        {
+            throw new InvalidOperationException("Configure a positive client credential overlap of no more than seven days.");
+        }
+
         return settings;
     }
+}
+
+public sealed record AdditionalSigningKey
+{
+    public required string CertificatePath { get; init; }
+    public required DateTimeOffset PublishedAt { get; init; }
+    public DateTimeOffset? RetiredAt { get; init; }
+    public DateTimeOffset? RetireAfter { get; init; }
+}
+
+public sealed record ResourceEncryptionCertificate
+{
+    public required Guid TenantId { get; init; }
+    public required string Audience { get; init; }
+    public required string PublicCertificatePath { get; init; }
 }

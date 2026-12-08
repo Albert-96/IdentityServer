@@ -15,7 +15,8 @@ public sealed class AccountAuthorizationStore(TenantDbContext database, TenantBi
     public async Task<bool> TryRecordConsentAsync(AccountConsent consent, DateTimeOffset now, CancellationToken cancellationToken)
     {
         CheckRoute(consent.Owner);
-        await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
+        await using var transaction = database.Database.CurrentTransaction is null
+            ? await database.Database.BeginTransactionAsync(cancellationToken) : null;
         var active = await database.Users.Where(user => user.TenantId == consent.Owner.TenantId &&
             user.UserId == consent.Owner.UserId && user.Status == UserStatus.Active && user.AccountKind == AccountKind.Human &&
             (consent.CredentialVersion == null || consent.CredentialVersion == user.CredentialVersion))
@@ -48,7 +49,10 @@ public sealed class AccountAuthorizationStore(TenantDbContext database, TenantBi
         try
         {
             await database.SaveChangesAsync(cancellationToken);
-            await transaction.CommitAsync(cancellationToken);
+            if (transaction is not null)
+            {
+                await transaction.CommitAsync(cancellationToken);
+            }
             return true;
         }
         catch (DbUpdateException error) when (error.InnerException is SqlException { Number: 2601 or 2627 })

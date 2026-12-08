@@ -16,6 +16,10 @@ public sealed record BrowserAuthorizationRequest(
     public bool Passive { get; init; }
     public bool RequireLogin { get; init; }
     public bool RequireConsent { get; init; }
+    public string? DPoPKeyThumbprint { get; init; }
+    public DeviceBrowserVerification? DeviceVerification { get; init; }
 
     public bool IsPending(DateTimeOffset now) => Status == BrowserRequestStatus.Pending && Expiry > now;
 }
+
+public sealed record DeviceBrowserVerification(Guid TransactionId, string TenantHint, string UserCode);

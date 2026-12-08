@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using IdentityServer.Application.Authorization;
+using IdentityServer.Application.ClientRegistry;
 using IdentityServer.Application.Identity;
 using IdentityServer.Domain.Authorization;
 using Microsoft.AspNetCore.DataProtection;
@@ -14,7 +15,8 @@ public sealed class RedisAuthorizationState(
     IConnectionMultiplexer connection,
     IDataProtectionProvider protection,
     TimeProvider clock,
-    IOptions<RedisAuthorizationOptions> options) : ISharedAuthorizationState, IAccountSessionState
+    IOptions<RedisAuthorizationOptions> options) : ISharedAuthorizationState, IAccountSessionState, IDPoPReplayStore,
+    IRefreshTokenRoutes, IPushedAuthorizationRoutes, IUserInfoTokenRoutes, IClientAssertionReplayStore
 {
     private const int SessionPageSize = 50;
     private const string ReplaceIfCurrent = """
@@ -28,6 +30,96 @@ public sealed class RedisAuthorizationState(
         "local n = redis.call('INCR', KEYS[1]); if n == 1 then redis.call('PEXPIRE', KEYS[1], ARGV[1]) end; return n";
 
     private readonly IDataProtector protector = protection.CreateProtector("IdentityServer.SharedAuthorizationState.v1", options.Value.Namespace);
+
+    public Task<bool> IndexAsync(string token, Guid tenantId, DateTimeOffset expires) =>
+        WriteAsync(RefreshKey(token), new RefreshRoute(tenantId, expires), expires, When.NotExists);
+
+    public async Task<Guid?> FindTenantAsync(string token)
+    {
+        var route = await ReadAsync<RefreshRoute>(RefreshKey(token));
+        return route?.Expires > clock.GetUtcNow() ? route.TenantId : null;
+    }
+
+    private RedisKey RefreshKey(string token) =>
+        $"{options.Value.Namespace}:refresh:{Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(token)))}";
+
+    private sealed record RefreshRoute(Guid TenantId, DateTimeOffset Expires);
+
+    Task<bool> IUserInfoTokenRoutes.IndexAsync(string token, Guid tenantId, DateTimeOffset expiry) =>
+        WriteAsync(UserInfoKey(token), new RefreshRoute(tenantId, expiry), expiry, When.NotExists);
+
+    async Task<Guid?> IUserInfoTokenRoutes.FindTenantAsync(string token)
+    {
+        var route = await ReadAsync<RefreshRoute>(UserInfoKey(token));
+        return route?.Expires > clock.GetUtcNow() ? route.TenantId : null;
+    }
+
+    private RedisKey UserInfoKey(string token) =>
+        $"{options.Value.Namespace}:userinfo:{Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(token)))}";
+
+    public Task<bool> IndexAsync(string requestUri, PushedAuthorizationRoute route) =>
+        WriteAsync(PushedKey(requestUri), route, route.Expires, When.NotExists);
+
+    public async Task<PushedAuthorizationRoute?> FindAsync(string requestUri)
+    {
+        var route = await ReadAsync<PushedAuthorizationRoute>(PushedKey(requestUri));
+        return route?.Expires > clock.GetUtcNow() ? route : null;
+    }
+
+    public async Task<PushedAuthorizationRoute?> ConsumeAsync(string requestUri)
+    {
+        var raw = await WithRedisAsync(database => database.StringGetDeleteAsync(PushedKey(requestUri)));
+        if (!raw.HasValue)
+        {
+            return null;
+        }
+
+        var route = JsonSerializer.Deserialize<PushedAuthorizationRoute>(protector.Unprotect(raw.ToString()));
+        return route?.Expires > clock.GetUtcNow() ? route : null;
+    }
+
+    private RedisKey PushedKey(string requestUri) =>
+        $"{options.Value.Namespace}:par:{Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(requestUri)))}";
+
+    public async Task<bool> TryReserveAsync(string proofKey, string proofId, TimeSpan lifetime, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        if (lifetime <= TimeSpan.Zero)
+        {
+            return false;
+        }
+
+        var key = (RedisKey)$"{options.Value.Namespace}:dpop:{proofKey}:{proofId}";
+        try
+        {
+            return await connection.GetDatabase().StringSetAsync(key, "1", lifetime, When.NotExists);
+        }
+        catch (RedisException)
+        {
+            return false;
+        }
+    }
+
+    public async Task<bool> ReserveAsync(Guid tenantId, string clientId, string assertionId, TimeSpan lifetime,
+        CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        if (tenantId == Guid.Empty || lifetime <= TimeSpan.Zero)
+        {
+            return false;
+        }
+
+        var identity = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(clientId + ":" + assertionId)));
+        var key = (RedisKey)$"{options.Value.Namespace}:client-assertion:{tenantId:N}:{identity}";
+        try
+        {
+            return await connection.GetDatabase().StringSetAsync(key, "1", lifetime, When.NotExists);
+        }
+        catch (RedisException)
+        {
+            return false;
+        }
+    }
 
     public Task<bool> CreateRequestAsync(BrowserAuthorizationRequest request) =>
         WriteAsync(Key("authorization", request.RequestId), request, request.Expiry, When.NotExists);

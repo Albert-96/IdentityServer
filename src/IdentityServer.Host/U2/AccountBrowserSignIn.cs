@@ -52,7 +52,7 @@ internal sealed class AccountBrowserSignIn(ISharedAuthorizationState state, Acco
     }
 
     public IResult Next(BrowserAuthorizationRequest request, ClientPolicy client, SharedSession session, string? csrfToken = null) =>
-        IsExempt(request, client, settings)
+        request.DeviceVerification is not null || IsExempt(request, client, settings)
             ? Continue(request.RequestId, session.SessionId, protection, csrfToken)
             : csrfToken is null
                 ? Results.Ok(new { stage = "consent", client = client.DisplayName ?? client.ClientId, scopes = request.Scopes })

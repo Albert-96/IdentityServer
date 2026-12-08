@@ -29,6 +29,7 @@ builder.Services.AddAuthentication(options =>
     options.Cookie.SameSite = SameSiteMode.Lax;
 }).AddOpenIdConnect(options =>
 {
+    options.PushedAuthorizationBehavior = PushedAuthorizationBehavior.Disable;
     options.Authority = authority;
     options.ClientId = clientId;
     options.ClientSecret = secret;

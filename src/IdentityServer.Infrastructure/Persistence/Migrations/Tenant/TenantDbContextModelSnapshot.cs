@@ -16,7 +16,7 @@ partial class TenantDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261205113327_Accounts";
+    public override string LastMigrationId => "20261208124305_ApiResourceProofPolicy";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -68,6 +68,11 @@ partial class TenantDbContextModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasMaxLength(128)
                     .HasColumnType("nvarchar(128)");
+
+                b.Property<bool>("RequireDPoP")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bit")
+                    .HasDefaultValue(false);
 
                 b.Property<string>("TokenPolicy")
                     .IsRequired()
@@ -456,6 +461,74 @@ partial class TenantDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("UserLogins");
             });
 
+        modelBuilder.Entity("IdentityServer.Infrastructure.Persistence.DeviceAuthorizationTransaction", b =>
+            {
+                b.Property<Guid>("TenantId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<Guid>("TransactionId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("Audience")
+                    .HasMaxLength(128)
+                    .HasColumnType("nvarchar(128)");
+
+                b.Property<string>("ClientId")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("nvarchar(100)")
+                    .UseCollation("Latin1_General_100_BIN2");
+
+                b.Property<DateTimeOffset>("ExpiresAt")
+                    .HasColumnType("datetimeoffset");
+
+                b.Property<DateTimeOffset>("NextPollAt")
+                    .HasColumnType("datetimeoffset");
+
+                b.Property<int>("PollIntervalSeconds")
+                    .HasColumnType("int");
+
+                b.Property<string>("ProofBinding")
+                    .HasMaxLength(43)
+                    .HasColumnType("nvarchar(43)");
+
+                b.PrimitiveCollection<string>("Scope")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<Guid?>("SessionId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<int>("Status")
+                    .HasColumnType("int");
+
+                b.Property<string>("UserCode")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .IsUnicode(false)
+                    .HasColumnType("varchar(64)");
+
+                b.Property<Guid?>("UserId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<byte[]>("Version")
+                    .IsConcurrencyToken()
+                    .IsRequired()
+                    .ValueGeneratedOnAddOrUpdate()
+                    .HasColumnType("rowversion");
+
+                b.HasKey("TenantId", "TransactionId");
+
+                b.HasIndex("TenantId", "ExpiresAt");
+
+                b.HasIndex("TenantId", "UserCode")
+                    .IsUnique();
+
+                b.HasIndex("TenantId", "UserId");
+
+                b.ToTable("DeviceAuthorizations");
+            });
+
         modelBuilder.Entity("IdentityServer.Infrastructure.Persistence.TenantApplication", b =>
             {
                 b.Property<Guid>("Id")
@@ -527,6 +600,44 @@ partial class TenantDbContextModelSnapshot : ModelSnapshot
                     .HasFilter("[ClientId] IS NOT NULL");
 
                 b.ToTable("OpenIddictApplications");
+            });
+
+        modelBuilder.Entity("IdentityServer.Infrastructure.Persistence.TenantClientCredential", b =>
+            {
+                b.Property<Guid>("TenantId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<Guid>("ApplicationId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<Guid>("CredentialId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<DateTimeOffset>("ActivatesAt")
+                    .HasColumnType("datetimeoffset");
+
+                b.Property<DateTimeOffset?>("ExpiresAt")
+                    .HasColumnType("datetimeoffset");
+
+                b.Property<Guid?>("OperationId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<int>("Status")
+                    .HasColumnType("int");
+
+                b.Property<string>("VerificationMaterial")
+                    .HasMaxLength(1024)
+                    .HasColumnType("nvarchar(1024)");
+
+                b.HasKey("TenantId", "ApplicationId", "CredentialId");
+
+                b.HasIndex("TenantId", "ApplicationId", "OperationId")
+                    .IsUnique()
+                    .HasFilter("[OperationId] IS NOT NULL");
+
+                b.HasIndex("TenantId", "ApplicationId", "Status");
+
+                b.ToTable("ClientCredentials");
             });
 
         modelBuilder.Entity("IdentityServer.Infrastructure.Persistence.TenantGrant", b =>
@@ -784,6 +895,16 @@ partial class TenantDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("IdentityServer.Domain.Identity.TenantUser", null)
                     .WithMany()
                     .HasForeignKey("TenantId", "UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("IdentityServer.Infrastructure.Persistence.TenantClientCredential", b =>
+            {
+                b.HasOne("IdentityServer.Infrastructure.Persistence.TenantApplication", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId", "ApplicationId")
+                    .HasPrincipalKey("TenantId", "Id")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
             });

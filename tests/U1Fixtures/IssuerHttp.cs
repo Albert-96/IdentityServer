@@ -23,10 +23,15 @@ internal sealed class IssuerHttp : IDisposable
 
     public Task<HttpResponseMessage> GetAsync(string path) => client.GetAsync(path);
 
-    public async Task<HttpResponseMessage> PostFormAsync(string path, IReadOnlyDictionary<string, string> values)
+    public async Task<HttpResponseMessage> PostFormAsync(string path, IReadOnlyDictionary<string, string> values, string? proof = null)
     {
-        using var content = new FormUrlEncodedContent(values);
-        return await client.PostAsync(path, content);
+        using var request = new HttpRequestMessage(HttpMethod.Post, path) { Content = new FormUrlEncodedContent(values) };
+        if (proof is not null)
+        {
+            request.Headers.Add("DPoP", proof);
+        }
+
+        return await client.SendAsync(request);
     }
 
     public async Task<HttpResponseMessage> PostAsync(string path, object payload, string? csrfToken)

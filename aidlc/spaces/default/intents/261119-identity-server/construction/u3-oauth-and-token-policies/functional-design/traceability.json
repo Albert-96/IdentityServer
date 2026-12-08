@@ -1,0 +1,110 @@
+{
+  "stage": "functional-design",
+  "unit": "u3-oauth-and-token-policies",
+  "upstream_ids": [
+    "AC3.4.1",
+    "AC3.4.2",
+    "AC3.4.3",
+    "AC3.4.4",
+    "AC3.4.5",
+    "AC3.5.1",
+    "AC4.1.1",
+    "AC4.2.1",
+    "AC4.3.1",
+    "AC4.4.1",
+    "AC4.5.1",
+    "AC4.6.1",
+    "AC5.5.1",
+    "AC5.5.2",
+    "AC5.5.3",
+    "AC5.5.4",
+    "AC6.2.1"
+  ],
+  "coverage": [
+    {
+      "id": "AC3.4.1",
+      "status": "N/A",
+      "target": "U2 owns tenant-local consent lookup."
+    },
+    {
+      "id": "AC3.4.2",
+      "status": "N/A",
+      "target": "U2 owns consent management and grant revocation."
+    },
+    {
+      "id": "AC3.4.3",
+      "status": "N/A",
+      "target": "U2 owns session management and RP logout."
+    },
+    {
+      "id": "AC3.4.4",
+      "status": "OK",
+      "target": "BR3.2"
+    },
+    {
+      "id": "AC3.4.5",
+      "status": "N/A",
+      "target": "U2 owns cookie lifetime and renewal."
+    },
+    {
+      "id": "AC3.5.1",
+      "status": "OK",
+      "target": "BR4.1"
+    },
+    {
+      "id": "AC4.1.1",
+      "status": "OK",
+      "target": "BR1.1"
+    },
+    {
+      "id": "AC4.2.1",
+      "status": "OK",
+      "target": "BR1.1"
+    },
+    {
+      "id": "AC4.3.1",
+      "status": "OK",
+      "target": "BR1.2"
+    },
+    {
+      "id": "AC4.4.1",
+      "status": "OK",
+      "target": "BR1.3"
+    },
+    {
+      "id": "AC4.5.1",
+      "status": "OK",
+      "target": "BR2.1, BR2.2, BR2.3, BR2.4, BR4.2"
+    },
+    {
+      "id": "AC4.6.1",
+      "status": "OK",
+      "target": "BR1.2, BR3.1, BR3.2, BR3.3"
+    },
+    {
+      "id": "AC5.5.1",
+      "status": "OK",
+      "target": "BR4.3"
+    },
+    {
+      "id": "AC5.5.2",
+      "status": "N/A",
+      "target": "U5 owns collector recovery and protection of accepted records."
+    },
+    {
+      "id": "AC5.5.3",
+      "status": "OK",
+      "target": "BR4.3"
+    },
+    {
+      "id": "AC5.5.4",
+      "status": "N/A",
+      "target": "U4 and U5 own platform and delegated support event verification."
+    },
+    {
+      "id": "AC6.2.1",
+      "status": "OK",
+      "target": "BR4.2"
+    }
+  ]
+}

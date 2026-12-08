@@ -57,19 +57,16 @@ public sealed class TenantTokenStore(
     {
         if (sessionBinding.Session is { } session && session.TenantId == token.TenantId && token.Subject == session.UserId.ToString())
         {
-            if (token.Type == TokenTypeIdentifiers.RefreshToken)
-            {
-                token.SessionId = session.SessionId;
-                token.CredentialVersion = session.CredentialVersion;
-            }
+            token.SessionId = session.SessionId;
+            token.CredentialVersion = session.CredentialVersion;
 
             return writes.CreateUserBoundAsync(token.TenantId, session.UserId,
                 () => base.CreateAsync(token, cancellationToken), cancellationToken);
         }
 
-        if (token.Type == TokenTypeIdentifiers.RefreshToken)
+        if (token.Type == TokenTypeIdentifiers.RefreshToken || Guid.TryParse(token.Subject, out _))
         {
-            throw new InvalidOperationException("A durable refresh record requires a current tenant session.");
+            throw new InvalidOperationException("User-bound token storage requires a current tenant session.");
         }
 
         return base.CreateAsync(token, cancellationToken);
@@ -90,7 +87,8 @@ public sealed class TenantFrameworkWrites(IServiceProvider services, TenantSessi
     {
         var database = services.GetRequiredService<TenantDbContext>();
         var version = sessionBinding.Session?.CredentialVersion;
-        await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
+        await using var transaction = database.Database.CurrentTransaction is null
+            ? await database.Database.BeginTransactionAsync(cancellationToken) : null;
         var allowed = await database.Users.Where(user => user.TenantId == tenantId && user.UserId == userId &&
             user.Status == UserStatus.Active && user.AccountKind == AccountKind.Human &&
             (version == null || version == user.CredentialVersion))
@@ -101,6 +99,9 @@ public sealed class TenantFrameworkWrites(IServiceProvider services, TenantSessi
         }
 
         await create();
-        await transaction.CommitAsync(cancellationToken);
+        if (transaction is not null)
+        {
+            await transaction.CommitAsync(cancellationToken);
+        }
     }
 }

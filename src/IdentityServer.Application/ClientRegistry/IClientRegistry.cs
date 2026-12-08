@@ -1,16 +1,28 @@
+using System.Text.Json.Serialization;
+
 namespace IdentityServer.Application.ClientRegistry;
 
 public record ClientPolicy(
     Guid ApplicationId, Guid TenantId, string ClientId, string? DisplayName, bool FirstParty,
     IReadOnlyList<string> RedirectUris, IReadOnlyList<string> PostLogoutRedirectUris,
-    IReadOnlyList<string> Grants, IReadOnlyList<string> Scopes);
+    IReadOnlyList<string> Grants, IReadOnlyList<string> Scopes, bool RequireDPoP = false);
 
 public record ConfidentialClientRegistration(
     Guid TenantId, string ClientId, string DisplayName,
     IReadOnlyList<Uri> RedirectUris, IReadOnlyList<Uri> PostLogoutRedirectUris,
-    IReadOnlyList<string> Scopes);
+    IReadOnlyList<string> Scopes, string Grant = "authorization_code", string Profile = "web", bool RequireDPoP = false,
+    bool AllowPushedAuthorization = false, bool AllowTokenExchange = false, ClientAssertionKey? AssertionKey = null);
 
-public record RegisteredConfidentialClient(Guid ApplicationId, string ClientId, string Secret);
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+public sealed record ClientAssertionKey(string KeyId, string Modulus, string Exponent);
+
+public interface IClientAssertionReplayStore
+{
+    Task<bool> ReserveAsync(Guid tenantId, string clientId, string assertionId, TimeSpan lifetime,
+        CancellationToken cancellationToken);
+}
+
+public record RegisteredConfidentialClient(Guid ApplicationId, string ClientId, string? Secret);
 
 public interface IClientRegistry
 {

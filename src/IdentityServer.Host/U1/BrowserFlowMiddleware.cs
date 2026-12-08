@@ -7,6 +7,8 @@ using IdentityServer.Host.U2;
 using IdentityServer.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.WebUtilities;
+using Microsoft.Extensions.Primitives;
+using OpenIddict.Abstractions;
 
 namespace IdentityServer.Host.U1;
 
@@ -27,6 +29,25 @@ internal sealed class BrowserFlowMiddleware(RequestDelegate next)
         var protection = context.RequestServices.GetRequiredService<BrowserFlowProtection>();
         var clock = context.RequestServices.GetRequiredService<TimeProvider>();
         context.Response.Headers.CacheControl = "no-store";
+        if (context.Request.Query.ContainsKey("request_uri"))
+        {
+            var query = context.Request.Query;
+            var routes = context.RequestServices.GetRequiredService<IPushedAuthorizationRoutes>();
+            if (query.Count != 2 || SingleValue(query, "request_uri", 8192) is not { } reference ||
+                SingleValue(query, "client_id", 100) is not { } client || await routes.FindAsync(reference) is not { } route ||
+                !string.Equals(route.ClientId, client, StringComparison.Ordinal) ||
+                await context.RequestServices.GetRequiredService<TenantRoute>()
+                    .BindActiveAsync(route.TenantId, context.RequestAborted) is null)
+            {
+                context.Response.StatusCode = StatusCodes.Status400BadRequest;
+                return;
+            }
+
+            context.Items[PushedAuthorizationRouting.BrowserReference] = reference;
+            await next(context);
+            return;
+        }
+
         if (context.Request.Query.ContainsKey("flow"))
         {
             await ContinueAsync(context, state, protection, clock);
@@ -37,9 +58,10 @@ internal sealed class BrowserFlowMiddleware(RequestDelegate next)
     }
 
     private static async Task BeginAsync(
-        HttpContext context, ISharedAuthorizationState state, BrowserFlowProtection protection, TimeProvider clock)
+        HttpContext context, ISharedAuthorizationState state, BrowserFlowProtection protection, TimeProvider clock,
+        IQueryCollection? pushedQuery = null, Guid? pushedTenant = null)
     {
-        var query = context.Request.Query;
+        var query = pushedQuery ?? context.Request.Query;
         var address = context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
         if (!await state.AllowAttemptAsync("start", Guid.Empty, address, 60, TimeSpan.FromMinutes(1)))
         {
@@ -53,7 +75,9 @@ internal sealed class BrowserFlowMiddleware(RequestDelegate next)
             return;
         }
 
-        request = await TryHonorHintAsync(context, request, SingleValue(query, "tenant_hint", 63));
+        request = pushedTenant is { } tenantId
+            ? request with { TenantId = tenantId }
+            : await TryHonorHintAsync(context, request, SingleValue(query, "tenant_hint", 63));
         var repeat = await TryReuseSessionAsync(context, request, state, clock);
         request = repeat.Request;
         if (request.Passive && (repeat.Client is null || request.SessionId is null ||
@@ -87,6 +111,33 @@ internal sealed class BrowserFlowMiddleware(RequestDelegate next)
         }
 
         context.Response.Redirect($"/signin?flow={request.RequestId:N}");
+    }
+
+    internal static async Task BeginPushedAsync(HttpContext context, OpenIddictRequest request,
+        ISharedAuthorizationState state, TimeProvider clock, string reference)
+    {
+        var services = context.RequestServices;
+        if (await services.GetRequiredService<IPushedAuthorizationRoutes>().ConsumeAsync(reference) is not { } route ||
+            services.GetRequiredService<TenantBinding>().TenantId != route.TenantId ||
+            !string.Equals(route.ClientId, request.ClientId, StringComparison.Ordinal))
+        {
+            context.Response.StatusCode = StatusCodes.Status400BadRequest;
+            return;
+        }
+
+        var values = new Dictionary<string, StringValues>(StringComparer.Ordinal);
+        foreach (var parameter in new[] { "client_id", "redirect_uri", "response_type", "response_mode",
+            "scope", "code_challenge_method", "code_challenge", "state", "nonce", "dpop_jkt", "prompt", "max_age", "acr_values" })
+        {
+            if (request.HasParameter(parameter))
+            {
+                var value = request.GetParameter(parameter);
+                values.Add(parameter, parameter == "max_age" ? value.ToString() : (string?)value);
+            }
+        }
+
+        await BeginAsync(context, state, services.GetRequiredService<BrowserFlowProtection>(), clock,
+            new QueryCollection(values), route.TenantId);
     }
 
     private static async Task<(BrowserAuthorizationRequest Request, ClientPolicy? Client)> TryReuseSessionAsync(
@@ -141,6 +192,22 @@ internal sealed class BrowserFlowMiddleware(RequestDelegate next)
             return;
         }
 
+        if (request.DeviceVerification is { } device)
+        {
+            var services = context.RequestServices;
+            if (!services.GetRequiredService<AccountSessions>().Satisfies(
+                    session, AccountBrowserSignIn.Required(services.GetRequiredService<AccountPolicies>(), request), null) ||
+                !await state.ReplaceRequestAsync(request, request with { Status = BrowserRequestStatus.Redeemed }))
+            {
+                context.Response.StatusCode = StatusCodes.Status400BadRequest;
+                return;
+            }
+
+            context.Response.Redirect(QueryHelpers.AddQueryString("/connect/device/verify",
+                new Dictionary<string, string?> { ["tenant_hint"] = device.TenantHint, ["user_code"] = device.UserCode }));
+            return;
+        }
+
         context.Items[RequestItem] = request;
         context.Request.QueryString = RebuildQuery(request);
         await next(context);
@@ -174,6 +241,7 @@ internal sealed class BrowserFlowMiddleware(RequestDelegate next)
             SingleValue(query, "code_challenge", 43) is not { } challenge || !BrowserAuthorization.IsS256Challenge(challenge) ||
             (query.ContainsKey("state") && SingleValue(query, "state", 4096) is null) ||
             (query.ContainsKey("nonce") && SingleValue(query, "nonce", 512) is null) ||
+            (query.ContainsKey("dpop_jkt") && !BrowserAuthorization.IsS256Challenge(SingleValue(query, "dpop_jkt", 43))) ||
             scopes is not { Length: > 0 and <= 20 } || !scopes.Contains("openid"))
         {
             return false;
@@ -216,6 +284,7 @@ internal sealed class BrowserFlowMiddleware(RequestDelegate next)
         {
             Passive = prompts.Contains("none"), RequireLogin = prompts.Contains("login"), RequireConsent = prompts.Contains("consent"),
             MaximumAge = maxAge, RequestedAssurance = assurance,
+            DPoPKeyThumbprint = SingleValue(query, "dpop_jkt", 43),
         };
         return true;
     }

@@ -12,12 +12,15 @@ using Microsoft.Extensions.Options;
 var builder = WebApplication.CreateBuilder(args);
 var settings = IssuerSettings.Read(builder.Configuration);
 using var signing = X509CertificateLoader.LoadPkcs12FromFile(settings.SigningCertificatePath, settings.SigningCertificatePassword);
+using var signingKeys = new IssuerSigningKeys(settings, signing, TimeProvider.System.GetUtcNow());
 using var encryption = X509CertificateLoader.LoadPkcs12FromFile(settings.EncryptionCertificatePath, settings.EncryptionCertificatePassword);
+using var resourceEncryptionKeys = new ResourceEncryptionKeys(settings.ResourceEncryptionCertificates, signing, encryption);
 builder.Services.AddServices();
 var oidc = builder.Services.AddServices(() => builder.Configuration.GetConnectionString("Catalog"),
     settings.Redis, settings.Deployment);
 builder.AddServices(oidc, settings, signing, encryption);
-builder.Services.AddSingleton(new IssuerLogoutKey(signing));
+builder.Services.AddSingleton(signingKeys);
+builder.Services.AddSingleton(resourceEncryptionKeys);
 builder.Services.AddAccountModule(builder.Configuration);
 var app = builder.Build();
 const string ledgerProvisioningArgument = "--initialize-erasure-ledger=";

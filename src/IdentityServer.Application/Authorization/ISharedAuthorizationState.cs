@@ -16,5 +16,26 @@ public interface ISharedAuthorizationState
 
 public sealed record AuthorizationCodeRoute(Guid RequestId, Guid TenantId, DateTimeOffset Expiry);
 
+public interface IRefreshTokenRoutes
+{
+    Task<bool> IndexAsync(string token, Guid tenantId, DateTimeOffset expires);
+    Task<Guid?> FindTenantAsync(string token);
+}
+
+public interface IUserInfoTokenRoutes
+{
+    Task<bool> IndexAsync(string token, Guid tenantId, DateTimeOffset expiry);
+    Task<Guid?> FindTenantAsync(string token);
+}
+
+public sealed record PushedAuthorizationRoute(Guid TenantId, string ClientId, DateTimeOffset Expires);
+
+public interface IPushedAuthorizationRoutes
+{
+    Task<bool> IndexAsync(string requestUri, PushedAuthorizationRoute route);
+    Task<PushedAuthorizationRoute?> FindAsync(string requestUri);
+    Task<PushedAuthorizationRoute?> ConsumeAsync(string requestUri);
+}
+
 public sealed class SharedStateUnavailableException(Exception? cause = null)
     : Exception("The shared verification state is unavailable.", cause);
