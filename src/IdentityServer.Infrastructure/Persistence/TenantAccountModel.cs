@@ -26,12 +26,15 @@ public sealed partial class TenantDbContext
             .OnDelete(DeleteBehavior.NoAction);
         invitations.HasOne<TenantUser>().WithMany().HasForeignKey(value => new { value.TenantId, value.RedeemedUserId })
             .OnDelete(DeleteBehavior.NoAction);
+        invitations.HasOne<TenantUser>().WithMany().HasForeignKey(value => new { value.TenantId, value.CreatedByUserId })
+            .OnDelete(DeleteBehavior.NoAction);
         invitations.HasQueryFilter(value => value.TenantId == CurrentTenantId);
 
         var providers = model.Entity<TenantIdentityProvider>();
         providers.HasKey(value => new { value.TenantId, value.ProviderId });
         providers.Property(value => value.Authority).HasMaxLength(512).UseCollation("Latin1_General_100_BIN2");
         providers.Property(value => value.ClientId).HasMaxLength(256);
+        providers.Property(value => value.DisplayName).HasMaxLength(200);
         providers.Property(value => value.SecretReference).HasMaxLength(512);
         providers.Property(value => value.ClaimMapping).HasMaxLength(512);
         providers.Property(value => value.Revision).IsConcurrencyToken();

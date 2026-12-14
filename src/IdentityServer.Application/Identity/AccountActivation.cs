@@ -7,6 +7,8 @@ namespace IdentityServer.Application.Identity;
 
 public enum ActivationStatus { Complete, InvalidOrExpired, InvalidFields, Unavailable }
 public sealed record InvitationResult(ActivationStatus Status, AccountDeliveryStatus? Delivery, Guid? AuditRecoveryId = null);
+public sealed record SupportInvitationActor(Guid LocalSubjectId, Guid EmployeeId, string TraceId, DateTimeOffset Timestamp);
+public sealed record PreparedAccountInvitation(Invitation Invitation, TenantUser User, AccountMessage Message);
 
 public sealed class AccountActivation(IAccountActivationStore store, ITenantAccounts accounts,
     AccountProofProtection proofs, AccountPolicies policies, IPasswordHasher<TenantUser> hasher,
@@ -14,30 +16,57 @@ public sealed class AccountActivation(IAccountActivationStore store, ITenantAcco
 {
     public const string InvitationPurpose = "invitation";
 
-    public async Task<InvitationResult> CreateInvitationAsync(Guid tenantId, Guid invitationId, string? email,
-        CancellationToken cancellationToken)
+    public Task<InvitationResult> CreateInvitationAsync(Guid tenantId, Guid invitationId, string? email,
+        CancellationToken cancellationToken) => CreateInvitationCoreAsync(tenantId, invitationId, email, null, cancellationToken);
+
+    public Task<InvitationResult> CreateSupportInvitationAsync(Guid tenantId, Guid invitationId, string? email,
+        SupportInvitationActor actor, CancellationToken cancellationToken) =>
+        CreateInvitationCoreAsync(tenantId, invitationId, email, actor, cancellationToken);
+
+    private async Task<InvitationResult> CreateInvitationCoreAsync(Guid tenantId, Guid invitationId, string? email,
+        SupportInvitationActor? actor, CancellationToken cancellationToken)
+    {
+        if (PrepareInvitation(tenantId, invitationId, email, actor?.LocalSubjectId) is not { } prepared)
+        {
+            return new(ActivationStatus.InvalidFields, null);
+        }
+
+        var stored = actor is null
+            ? await store.TryCreateInvitationAsync(prepared.Invitation, prepared.User, cancellationToken)
+            : await store.TryCreateSupportInvitationAsync(prepared.Invitation, prepared.User, actor, cancellationToken);
+        if (!stored)
+        {
+            return new(ActivationStatus.InvalidOrExpired, null);
+        }
+
+        var delivery = await DeliverInvitationAsync(prepared, cancellationToken);
+        return new(ActivationStatus.Complete, delivery);
+    }
+
+    public PreparedAccountInvitation? PrepareInvitation(Guid tenantId, Guid invitationId, string? email,
+        Guid? localSupportSubject = null)
     {
         if (tenantId == Guid.Empty || invitationId == Guid.Empty || AccountPolicies.NormalizeEmail(email) is not { } address)
         {
-            return new(ActivationStatus.InvalidFields, null);
+            return null;
         }
 
         var user = new TenantUser(tenantId, Guid.NewGuid(), address, address.ToUpperInvariant(),
             UserStatus.Invited, AccountKind.Human, null);
         var secret = proofs.NewProof();
         var expiry = clock.GetUtcNow().AddDays(1);
-        var invitation = new Invitation(tenantId, invitationId, address, user.UserId, expiry, proofs.Verifier(InvitationPurpose, secret));
-        if (!await store.TryCreateInvitationAsync(invitation, user, cancellationToken))
+        var invitation = new Invitation(tenantId, invitationId, address, user.UserId, expiry, proofs.Verifier(InvitationPurpose, secret))
         {
-            return new(ActivationStatus.InvalidOrExpired, null);
-        }
-
+            CreatedByUserId = localSupportSubject,
+        };
         var action = new AccountActionProof(tenantId, user.UserId, invitationId, secret);
         var message = new AccountMessage(AccountProofProtection.StableIdentity(invitationId, $"{tenantId:N}:{InvitationPurpose}"),
             AccountMessageKind.Invitation, address, action, expiry);
-        var delivery = await messages.DeliverAsync(message, cancellationToken);
-        return new(ActivationStatus.Complete, delivery);
+        return new(invitation, user, message);
     }
+
+    public Task<AccountDeliveryStatus> DeliverInvitationAsync(PreparedAccountInvitation invitation, CancellationToken cancellationToken) =>
+        messages.DeliverAsync(invitation.Message, cancellationToken);
 
     public async Task<ActivationStatus> RedeemLocallyAsync(AccountActionProof action, string? password,
         CancellationToken cancellationToken)

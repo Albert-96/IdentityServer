@@ -35,14 +35,15 @@ public sealed class BrowserAuthorization(IClientRegistry clients, TimeProvider c
             return null;
         }
 
-        return client;
+        return client.FirstParty && await clients.RequiresScopeConsentAsync(tenantId, request.Scopes, cancellationToken)
+            ? client with { ScopeConsentRequired = true } : client;
     }
 
     public static bool IsS256Challenge(string? value) =>
         value is { Length: 43 } && value.All(character => char.IsAsciiLetterOrDigit(character) || character is '-' or '_');
 
     public static bool IsConsentExempt(ClientPolicy client, IReadOnlySet<string> explicitlyExemptClients) =>
-        client.FirstParty && explicitlyExemptClients.Contains(client.ClientId);
+        client.FirstParty && !client.ScopeConsentRequired && explicitlyExemptClients.Contains(client.ClientId);
 
     public static bool IsBoundToSession(BrowserAuthorizationRequest request, SharedSession session, DateTimeOffset now) =>
         request.TenantId == session.TenantId && request.UserId == session.UserId &&

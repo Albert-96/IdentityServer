@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../IdentityServer.Infrastructure/IdentityServer.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>

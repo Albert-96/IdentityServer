@@ -5,6 +5,8 @@ using IdentityServer.Application.Tenants;
 using IdentityServer.Domain.Tenants;
 using IdentityServer.Host.U1;
 using IdentityServer.Host.U2;
+using IdentityServer.Host.U4;
+using IdentityServer.Host.U5;
 using IdentityServer.Infrastructure;
 using IdentityServer.Infrastructure.Persistence;
 using Microsoft.Extensions.Options;
@@ -22,7 +24,57 @@ builder.AddServices(oidc, settings, signing, encryption);
 builder.Services.AddSingleton(signingKeys);
 builder.Services.AddSingleton(resourceEncryptionKeys);
 builder.Services.AddAccountModule(builder.Configuration);
+builder.Services.AddScoped<AdministrativeAuditDelivery>();
+builder.Services.AddScoped<TenantApiUserAdministration>();
+builder.Services.AddHostedService<AdministrativeAuditWorker>();
+builder.AddOperations();
 var app = builder.Build();
+const string initialPlatformAdministratorsArgument = "--initialize-platform-super-admins=";
+var initialPlatformAdministrators = args.SingleOrDefault(argument =>
+    argument.StartsWith(initialPlatformAdministratorsArgument, StringComparison.Ordinal));
+if (initialPlatformAdministrators is not null)
+{
+    var memberIds = initialPlatformAdministrators[initialPlatformAdministratorsArgument.Length..].Split(',');
+    if (memberIds.Length != 3 || !memberIds.All(value => Guid.TryParseExact(value, "D", out _)) ||
+        !Guid.TryParseExact(app.Configuration["IdentityServer:ProductTenantId"], "D", out var productTenant))
+    {
+        throw new InvalidOperationException("Root bootstrap requires a configured product tenant and three employee member IDs.");
+    }
+
+    await using var scope = app.Services.CreateAsyncScope();
+    var services = scope.ServiceProvider;
+    if (await services.GetRequiredService<TenantRoute>().BindActiveAsync(productTenant, CancellationToken.None) is null ||
+        !await services.GetRequiredService<InitialPlatformAdministrators>()
+            .BindAsync(productTenant, memberIds.Select(Guid.Parse).ToArray(), CancellationToken.None))
+    {
+        throw new InvalidOperationException("Platform root bootstrap did not match the eligible initial employee roster.");
+    }
+
+    return;
+}
+
+const string grantAdditionalRootArgument = "--grant-platform-super-admin=";
+var additionalRoot = args.SingleOrDefault(argument => argument.StartsWith(grantAdditionalRootArgument, StringComparison.Ordinal));
+if (additionalRoot is not null)
+{
+    if (!Guid.TryParseExact(additionalRoot[grantAdditionalRootArgument.Length..], "D", out var member) ||
+        !Guid.TryParseExact(app.Configuration["IdentityServer:ProductTenantId"], "D", out var productTenant))
+    {
+        throw new InvalidOperationException("Platform root maintenance requires a configured product tenant and verified member ID.");
+    }
+
+    await using var scope = app.Services.CreateAsyncScope();
+    var services = scope.ServiceProvider;
+    if (await services.GetRequiredService<TenantRoute>().BindActiveAsync(productTenant, CancellationToken.None) is null ||
+        !await services.GetRequiredService<InitialPlatformAdministrators>()
+            .GrantAdditionalAsync(productTenant, member, CancellationToken.None))
+    {
+        throw new InvalidOperationException("Platform root maintenance rejected the member or bootstrap is incomplete.");
+    }
+
+    return;
+}
+
 const string ledgerProvisioningArgument = "--initialize-erasure-ledger=";
 var ledgerProvisioning = args.SingleOrDefault(argument => argument.StartsWith(ledgerProvisioningArgument, StringComparison.Ordinal));
 if (ledgerProvisioning is not null)
@@ -44,7 +96,7 @@ if (ledgerProvisioning is not null)
 
 if (app.Configuration.GetValue<bool>("IdentityServer:ApplyMigrationsOnStartup"))
 {
-    await app.ApplyPendingMigrationsAsync();
+    throw new InvalidOperationException("Run the separate IdentityServer.Migrations executable before starting the host.");
 }
 
 app.UseIssuer(settings);

@@ -146,8 +146,9 @@ public sealed class SignInController : ControllerBase
         var result = await credentials.CheckAsync(tenantId, input.Email, input.Password, context.RequestAborted);
         if (!result.Authenticated || result.KnownActor is not { } actor)
         {
-            return await BrowserResponses.AuditAuthenticationAsync(context, tenantId, result.KnownActor,
-                AuditOutcome.Denied, AuditReason.InvalidCredentials) ? BrowserResponses.SignInDenied() : BrowserResponses.Unavailable();
+            await BrowserResponses.AuditAuthenticationAsync(context, tenantId, result.KnownActor,
+                AuditOutcome.Denied, AuditReason.InvalidCredentials);
+            return BrowserResponses.SignInDenied();
         }
 
         return await context.RequestServices.GetRequiredService<AccountBrowserSignIn>().FinishAsync(context, request, client,

@@ -6,6 +6,8 @@ public sealed class IssuerUiController(IConfiguration configuration, IWebHostEnv
 {
     [HttpGet("/signin")]
     [HttpGet("/admin/clients")]
+    [HttpGet("/admin/tenant")]
+    [HttpGet("/employee/tenants")]
     [HttpGet("/account")]
     [HttpGet("/account/invite")]
     [HttpGet("/account/action")]

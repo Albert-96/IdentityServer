@@ -1,0 +1,142 @@
+{
+  "stage": "code-generation",
+  "unit": "u5-migration-and-observability",
+  "version": 1,
+  "writes": [
+    {
+      "path": "IdentityServer.slnx"
+    },
+    {
+      "path": "src/IdentityServer.Host/Program.cs"
+    },
+    {
+      "path": "src/IdentityServer.Host/U1/AdminClientController.cs"
+    },
+    {
+      "path": "src/IdentityServer.Host/U1/ClientTokenRevocation.cs"
+    },
+    {
+      "path": "src/IdentityServer.Host/U1/IssuerApplication.cs"
+    },
+    {
+      "path": "src/IdentityServer.Host/U1/IssuerPipeline.cs"
+    },
+    {
+      "path": "src/IdentityServer.Host/U1/SignInController.cs"
+    },
+    {
+      "path": "src/IdentityServer.Host/U2/AccountBrowserSignIn.cs"
+    },
+    {
+      "path": "src/IdentityServer.Host/U2/AccountLogoutController.cs"
+    },
+    {
+      "path": "src/IdentityServer.Infrastructure/Persistence/CatalogDbContext.cs"
+    },
+    {
+      "path": "src/IdentityServer.Infrastructure/Persistence/Migrations/Catalog/CatalogDbContextModelSnapshot.cs"
+    },
+    {
+      "path": "tests/IdentityServer.U1.IntegrationTests/TenantPersistenceTests.cs"
+    },
+    {
+      "path": "src/IdentityServer.Application/Observability/TelemetryRetention.cs"
+    },
+    {
+      "path": "src/IdentityServer.Domain/Audit/AuditSpoolRecord.cs"
+    },
+    {
+      "path": "src/IdentityServer.Host/U5/IssuerReadiness.cs"
+    },
+    {
+      "path": "src/IdentityServer.Host/U5/OperationalWorkers.cs"
+    },
+    {
+      "path": "src/IdentityServer.Host/U5/OperationsRegistration.cs"
+    },
+    {
+      "path": "src/IdentityServer.Host/U5/TelemetrySignals.cs"
+    },
+    {
+      "path": "src/IdentityServer.Infrastructure/Audit/AuditDeliveryOptions.cs"
+    },
+    {
+      "path": "src/IdentityServer.Infrastructure/Audit/AuditIncidentReporter.cs"
+    },
+    {
+      "path": "src/IdentityServer.Infrastructure/Audit/AuditSpoolDelivery.cs"
+    },
+    {
+      "path": "src/IdentityServer.Infrastructure/Audit/DurableAuditSink.cs"
+    },
+    {
+      "path": "src/IdentityServer.Infrastructure/Persistence/AuthorizationPruner.cs"
+    },
+    {
+      "path": "src/IdentityServer.Infrastructure/Persistence/Migrations/Catalog/20261210043051_AuditSpool.Designer.cs"
+    },
+    {
+      "path": "src/IdentityServer.Infrastructure/Persistence/Migrations/Catalog/20261210043051_AuditSpool.cs"
+    },
+    {
+      "path": "src/IdentityServer.Infrastructure/Persistence/PhysicalMaintenanceLease.cs"
+    },
+    {
+      "path": "src/IdentityServer.Infrastructure/Persistence/TenantMoveStore.cs"
+    },
+    {
+      "path": "src/IdentityServer.Infrastructure/Persistence/TenantOperationLease.cs"
+    },
+    {
+      "path": "src/IdentityServer.Migrations/AuditReconciliation.cs"
+    },
+    {
+      "path": "src/IdentityServer.Migrations/IdentityServer.Migrations.csproj"
+    },
+    {
+      "path": "src/IdentityServer.Migrations/MigrationManifest.cs"
+    },
+    {
+      "path": "src/IdentityServer.Migrations/MigrationRun.cs"
+    },
+    {
+      "path": "src/IdentityServer.Migrations/Operations.md"
+    },
+    {
+      "path": "src/IdentityServer.Migrations/Program.cs"
+    },
+    {
+      "path": "src/IdentityServer.Migrations/packages.lock.json"
+    },
+    {
+      "path": "tests/IdentityServer.U5.IntegrationTests/AuthorizationPruningTests.cs"
+    },
+    {
+      "path": "tests/IdentityServer.U5.IntegrationTests/DurableAuditTests.cs"
+    },
+    {
+      "path": "tests/IdentityServer.U5.IntegrationTests/IdentityServer.U5.IntegrationTests.csproj"
+    },
+    {
+      "path": "tests/IdentityServer.U5.IntegrationTests/MigrationRunTests.cs"
+    },
+    {
+      "path": "tests/IdentityServer.U5.IntegrationTests/OperationalDatabase.cs"
+    },
+    {
+      "path": "tests/IdentityServer.U5.IntegrationTests/TelemetryExportTests.cs"
+    },
+    {
+      "path": "tests/IdentityServer.U5.IntegrationTests/packages.lock.json"
+    },
+    {
+      "path": "tests/IdentityServer.U5.Tests/IdentityServer.U5.Tests.csproj"
+    },
+    {
+      "path": "tests/IdentityServer.U5.Tests/TelemetryRetentionTests.cs"
+    },
+    {
+      "path": "tests/IdentityServer.U5.Tests/packages.lock.json"
+    }
+  ]
+}

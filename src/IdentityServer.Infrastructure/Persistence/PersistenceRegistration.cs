@@ -21,6 +21,12 @@ public static class PersistenceRegistration
     {
         services.TryAddSingleton(TimeProvider.System);
         services.AddScoped<TenantBinding>();
+        services.AddScoped<TenantOperationLease>();
+        services.AddScoped<TenantMoveStore>();
+        services.AddScoped<TenantProvisioningStore>();
+        services.AddScoped<InitialPlatformAdministrators>();
+        services.AddScoped<PlatformEmployeeRoles>();
+        services.AddScoped<TenantAdministratorRoles>();
         services.AddScoped<TenantSessionBinding>();
         services.AddScoped<TenantFrameworkWrites>();
         services.AddScoped<ITenantCatalog, TenantCatalog>();

@@ -42,6 +42,10 @@ public sealed class ClientRegistry(
                select new { Scope = scope.Name!, Audience = resource.Name })
             .ToDictionaryAsync(row => row.Scope, row => row.Audience, StringComparer.Ordinal, cancellationToken);
 
+    public Task<bool> RequiresScopeConsentAsync(Guid tenantId, string[] scopes, CancellationToken cancellationToken) =>
+        database.Scopes.AsNoTracking().AnyAsync(scope => scope.TenantId == tenantId && scope.AlwaysRequireConsent &&
+            scopes.Contains(scope.Name!), cancellationToken);
+
     public async Task<RegisteredConfidentialClient?> TryRegisterAsync(
         ConfidentialClientRegistration registration, CancellationToken cancellationToken)
     {
@@ -56,6 +60,84 @@ public sealed class ClientRegistry(
         }
 
         var app = new TenantApplication { Id = Guid.NewGuid(), TenantId = registration.TenantId };
+        var descriptor = await BuildDescriptorAsync(registration, cancellationToken);
+        var secret = descriptor.ClientType == ClientTypes.Public || registration.AssertionKey is not null ? null :
+            Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
+        await manager.PopulateAsync(app, descriptor, cancellationToken);
+        try
+        {
+            await manager.CreateAsync(app, secret, cancellationToken);
+            return new RegisteredConfidentialClient(app.Id, registration.ClientId, secret);
+        }
+        catch (DbUpdateException exception) when (exception.InnerException is SqlException { Number: 2601 or 2627 })
+        {
+            return null;
+        }
+        catch (OpenIddictExceptions.ValidationException)
+        {
+            if (await manager.FindByClientIdAsync(registration.ClientId, cancellationToken) is not null)
+            {
+                return null;
+            }
+
+            throw;
+        }
+    }
+
+    public async Task<bool> TryReplaceAsync(ConfidentialClientRegistration registration, string expectedVersion,
+        CancellationToken cancellationToken)
+    {
+        if (binding.TenantId != registration.TenantId ||
+            await manager.FindByClientIdAsync(registration.ClientId, cancellationToken) is not TenantApplication app ||
+            app.FirstParty || app.ConcurrencyToken != expectedVersion)
+        {
+            return false;
+        }
+
+        var changed = await BuildDescriptorAsync(registration, cancellationToken);
+        if (changed.ClientType != app.ClientType || app.JsonWebKeySet is { Length: > 0 })
+        {
+            return false;
+        }
+
+        var descriptor = new OpenIddictApplicationDescriptor();
+        await manager.PopulateAsync(descriptor, app, cancellationToken);
+        descriptor.DisplayName = changed.DisplayName;
+        descriptor.Permissions.Clear();
+        descriptor.Permissions.UnionWith(changed.Permissions);
+        descriptor.Requirements.Clear();
+        descriptor.Requirements.UnionWith(changed.Requirements);
+        descriptor.RedirectUris.Clear();
+        descriptor.RedirectUris.UnionWith(changed.RedirectUris);
+        descriptor.PostLogoutRedirectUris.Clear();
+        descriptor.PostLogoutRedirectUris.UnionWith(changed.PostLogoutRedirectUris);
+        descriptor.Properties.Remove(RequireDPoP);
+        if (changed.Properties.TryGetValue(RequireDPoP, out var proof))
+        {
+            descriptor.Properties[RequireDPoP] = proof;
+        }
+
+        await manager.UpdateAsync(app, descriptor, cancellationToken);
+        return true;
+    }
+
+    public async Task<bool> TryRemoveAsync(Guid tenantId, string clientId, string expectedVersion,
+        CancellationToken cancellationToken)
+    {
+        if (binding.TenantId != tenantId ||
+            await manager.FindByClientIdAsync(clientId, cancellationToken) is not TenantApplication app ||
+            app.FirstParty || app.ConcurrencyToken != expectedVersion)
+        {
+            return false;
+        }
+
+        await manager.DeleteAsync(app, cancellationToken);
+        return true;
+    }
+
+    private async Task<OpenIddictApplicationDescriptor> BuildDescriptorAsync(ConfidentialClientRegistration registration,
+        CancellationToken cancellationToken)
+    {
         var publicClient = registration.Profile is "spa" or "mobile" or "device";
         var service = registration.Profile == "service";
         var device = registration.Profile == "device";
@@ -124,27 +206,7 @@ public sealed class ClientRegistry(
             });
         }
 
-        var secret = publicClient || registration.AssertionKey is not null ? null :
-            Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
-        await manager.PopulateAsync(app, descriptor, cancellationToken);
-        try
-        {
-            await manager.CreateAsync(app, secret, cancellationToken);
-            return new RegisteredConfidentialClient(app.Id, registration.ClientId, secret);
-        }
-        catch (DbUpdateException exception) when (exception.InnerException is SqlException { Number: 2601 or 2627 })
-        {
-            return null;
-        }
-        catch (OpenIddictExceptions.ValidationException)
-        {
-            if (await manager.FindByClientIdAsync(registration.ClientId, cancellationToken) is not null)
-            {
-                return null;
-            }
-
-            throw;
-        }
+        return descriptor;
     }
 
     private static string[] Unprefix(IEnumerable<string> permissions, string prefix) =>

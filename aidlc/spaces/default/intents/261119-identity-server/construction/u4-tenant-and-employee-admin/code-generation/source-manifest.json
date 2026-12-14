@@ -1,0 +1,310 @@
+{
+  "stage": "code-generation",
+  "unit": "u4-tenant-and-employee-admin",
+  "version": 1,
+  "writes": [
+    {
+      "path": "IdentityServer.slnx"
+    },
+    {
+      "path": "src/IdentityServer.Application/Audit/AuditSubmissionService.cs"
+    },
+    {
+      "path": "src/IdentityServer.Application/Authorization/BrowserAuthorization.cs"
+    },
+    {
+      "path": "src/IdentityServer.Application/Authorization/ResourceTokenAuthorization.cs"
+    },
+    {
+      "path": "src/IdentityServer.Application/ClientRegistry/IClientRegistry.cs"
+    },
+    {
+      "path": "src/IdentityServer.Application/ClientRegistry/RegisterClient.cs"
+    },
+    {
+      "path": "src/IdentityServer.Application/Identity/AccountActivation.cs"
+    },
+    {
+      "path": "src/IdentityServer.Application/Identity/IAccountActivationStore.cs"
+    },
+    {
+      "path": "src/IdentityServer.Application/Identity/IPrivacyStore.cs"
+    },
+    {
+      "path": "src/IdentityServer.Domain/AdminPermissions/AdminRoleGrant.cs"
+    },
+    {
+      "path": "src/IdentityServer.Domain/Audit/AuditEvent.cs"
+    },
+    {
+      "path": "src/IdentityServer.Domain/ClientRegistry/ApiResource.cs"
+    },
+    {
+      "path": "src/IdentityServer.Domain/Identity/AccountActivation.cs"
+    },
+    {
+      "path": "src/IdentityServer.Domain/Identity/TenantUser.cs"
+    },
+    {
+      "path": "src/IdentityServer.Domain/Tenants/TenantRecord.cs"
+    },
+    {
+      "path": "src/IdentityServer.Host/Program.cs"
+    },
+    {
+      "path": "src/IdentityServer.Host/U1/DeviceProtocolRouting.cs"
+    },
+    {
+      "path": "src/IdentityServer.Host/U1/IssuerApplication.cs"
+    },
+    {
+      "path": "src/IdentityServer.Host/U1/IssuerSettings.cs"
+    },
+    {
+      "path": "src/IdentityServer.Host/U1/IssuerUiController.cs"
+    },
+    {
+      "path": "src/IdentityServer.Host/U1/ProtocolController.cs"
+    },
+    {
+      "path": "src/IdentityServer.Host/U1/TokenExchangeRouting.cs"
+    },
+    {
+      "path": "src/IdentityServer.Host/U2/AccountBrowserSignIn.cs"
+    },
+    {
+      "path": "src/IdentityServer.Infrastructure/Persistence/CatalogDbContext.cs"
+    },
+    {
+      "path": "src/IdentityServer.Infrastructure/Persistence/ClientCredentialStore.cs"
+    },
+    {
+      "path": "src/IdentityServer.Infrastructure/Persistence/ClientRegistry.cs"
+    },
+    {
+      "path": "src/IdentityServer.Infrastructure/Persistence/Migrations/Catalog/CatalogDbContextModelSnapshot.cs"
+    },
+    {
+      "path": "src/IdentityServer.Infrastructure/Persistence/Migrations/Tenant/TenantDbContextModelSnapshot.cs"
+    },
+    {
+      "path": "src/IdentityServer.Infrastructure/Persistence/PersistenceRegistration.cs"
+    },
+    {
+      "path": "src/IdentityServer.Infrastructure/Persistence/PrivacyStore.cs"
+    },
+    {
+      "path": "src/IdentityServer.Infrastructure/Persistence/TenantAccountActivation.cs"
+    },
+    {
+      "path": "src/IdentityServer.Infrastructure/Persistence/TenantAccountModel.cs"
+    },
+    {
+      "path": "src/IdentityServer.Infrastructure/Persistence/TenantCatalog.cs"
+    },
+    {
+      "path": "src/IdentityServer.Infrastructure/Persistence/TenantDbContext.cs"
+    },
+    {
+      "path": "src/IdentityServer.Infrastructure/Persistence/TenantProtocolEntities.cs"
+    },
+    {
+      "path": "src/IdentityServer.Ui/src/api.ts"
+    },
+    {
+      "path": "src/IdentityServer.Ui/src/main.ts"
+    },
+    {
+      "path": "tests/IdentityServer.U1.IntegrationTests/TenantPersistenceTests.cs"
+    },
+    {
+      "path": "tests/IdentityServer.U1.Tests/BrowserAuthorizationTests.cs"
+    },
+    {
+      "path": "tests/U1Fixtures/IssuerHttp.cs"
+    },
+    {
+      "path": "tests/U1Fixtures/LocalIssuer.cs"
+    },
+    {
+      "path": "src/IdentityServer.Domain/AdminPermissions/AdministrativeEvidence.cs"
+    },
+    {
+      "path": "src/IdentityServer.Domain/AdminPermissions/PlatformRoles.cs"
+    },
+    {
+      "path": "src/IdentityServer.Domain/AdminPermissions/TenantApiReplay.cs"
+    },
+    {
+      "path": "src/IdentityServer.Domain/Tenants/TenantLifecycle.cs"
+    },
+    {
+      "path": "src/IdentityServer.Host/U4/AdministrativeAuditWorker.cs"
+    },
+    {
+      "path": "src/IdentityServer.Host/U4/EmployeeSupportExchange.cs"
+    },
+    {
+      "path": "src/IdentityServer.Host/U4/EmployeeTenantController.cs"
+    },
+    {
+      "path": "src/IdentityServer.Host/U4/SignedAdministrativeToken.cs"
+    },
+    {
+      "path": "src/IdentityServer.Host/U4/TenantApiAccess.cs"
+    },
+    {
+      "path": "src/IdentityServer.Host/U4/TenantCatalogMutation.cs"
+    },
+    {
+      "path": "src/IdentityServer.Host/U4/TenantClientsController.cs"
+    },
+    {
+      "path": "src/IdentityServer.Host/U4/TenantConsentsController.cs"
+    },
+    {
+      "path": "src/IdentityServer.Host/U4/TenantPortalController.cs"
+    },
+    {
+      "path": "src/IdentityServer.Host/U4/TenantProvidersController.cs"
+    },
+    {
+      "path": "src/IdentityServer.Host/U4/TenantResourcesController.cs"
+    },
+    {
+      "path": "src/IdentityServer.Host/U4/TenantScopesController.cs"
+    },
+    {
+      "path": "src/IdentityServer.Host/U4/TenantSupportController.cs"
+    },
+    {
+      "path": "src/IdentityServer.Host/U4/TenantUsersController.cs"
+    },
+    {
+      "path": "src/IdentityServer.Infrastructure/Persistence/AdministrativeAudit.cs"
+    },
+    {
+      "path": "src/IdentityServer.Infrastructure/Persistence/AdministrativeAuditDelivery.cs"
+    },
+    {
+      "path": "src/IdentityServer.Infrastructure/Persistence/InitialPlatformAdministrators.cs"
+    },
+    {
+      "path": "src/IdentityServer.Infrastructure/Persistence/Migrations/Catalog/20261209080115_TenantAdministration.Designer.cs"
+    },
+    {
+      "path": "src/IdentityServer.Infrastructure/Persistence/Migrations/Catalog/20261209080115_TenantAdministration.cs"
+    },
+    {
+      "path": "src/IdentityServer.Infrastructure/Persistence/Migrations/Tenant/20261209080213_TenantAdministration.Designer.cs"
+    },
+    {
+      "path": "src/IdentityServer.Infrastructure/Persistence/Migrations/Tenant/20261209080213_TenantAdministration.cs"
+    },
+    {
+      "path": "src/IdentityServer.Infrastructure/Persistence/Migrations/Tenant/20261209130300_TenantApiReplay.Designer.cs"
+    },
+    {
+      "path": "src/IdentityServer.Infrastructure/Persistence/Migrations/Tenant/20261209130300_TenantApiReplay.cs"
+    },
+    {
+      "path": "src/IdentityServer.Infrastructure/Persistence/Migrations/Tenant/20261209130843_TenantManagementMetadata.Designer.cs"
+    },
+    {
+      "path": "src/IdentityServer.Infrastructure/Persistence/Migrations/Tenant/20261209130843_TenantManagementMetadata.cs"
+    },
+    {
+      "path": "src/IdentityServer.Infrastructure/Persistence/Migrations/Tenant/20261210034600_TenantUserDisplayName.Designer.cs"
+    },
+    {
+      "path": "src/IdentityServer.Infrastructure/Persistence/Migrations/Tenant/20261210034600_TenantUserDisplayName.cs"
+    },
+    {
+      "path": "src/IdentityServer.Infrastructure/Persistence/PlatformEmployeeRoles.cs"
+    },
+    {
+      "path": "src/IdentityServer.Infrastructure/Persistence/TenantAdminModel.cs"
+    },
+    {
+      "path": "src/IdentityServer.Infrastructure/Persistence/TenantAdministratorRoles.cs"
+    },
+    {
+      "path": "src/IdentityServer.Infrastructure/Persistence/TenantApiUserAdministration.cs"
+    },
+    {
+      "path": "src/IdentityServer.Infrastructure/Persistence/TenantMoveCopy.cs"
+    },
+    {
+      "path": "src/IdentityServer.Infrastructure/Persistence/TenantMoveStore.cs"
+    },
+    {
+      "path": "src/IdentityServer.Infrastructure/Persistence/TenantOperationLease.cs"
+    },
+    {
+      "path": "src/IdentityServer.Infrastructure/Persistence/TenantProvisioningStore.cs"
+    },
+    {
+      "path": "src/IdentityServer.Ui/aidlc/.aidlc-sessions/01a259bd-a73c-7ed1-8666-ba5eaf9336ff.helper-of"
+    },
+    {
+      "path": "src/IdentityServer.Ui/aidlc/.aidlc-sessions/codex-dedupe/81ae0c18907ef3706addf926e06b5fc1/response.json"
+    },
+    {
+      "path": "src/IdentityServer.Ui/src/employee-admin.css"
+    },
+    {
+      "path": "src/IdentityServer.Ui/src/employee-admin.html"
+    },
+    {
+      "path": "src/IdentityServer.Ui/src/employee-admin.ts"
+    },
+    {
+      "path": "src/IdentityServer.Ui/src/tenant-admin.html"
+    },
+    {
+      "path": "src/IdentityServer.Ui/src/tenant-admin.ts"
+    },
+    {
+      "path": "tests/IdentityServer.U4.BrowserTests/EmployeeAdministrationTests.cs"
+    },
+    {
+      "path": "tests/IdentityServer.U4.BrowserTests/IdentityServer.U4.BrowserTests.csproj"
+    },
+    {
+      "path": "tests/IdentityServer.U4.BrowserTests/packages.lock.json"
+    },
+    {
+      "path": "tests/IdentityServer.U4.IntegrationTests/AdministrationPortalTests.cs"
+    },
+    {
+      "path": "tests/IdentityServer.U4.IntegrationTests/EmployeeSupportExchangeTests.cs"
+    },
+    {
+      "path": "tests/IdentityServer.U4.IntegrationTests/IdentityServer.U4.IntegrationTests.csproj"
+    },
+    {
+      "path": "tests/IdentityServer.U4.IntegrationTests/PlatformBootstrapTests.cs"
+    },
+    {
+      "path": "tests/IdentityServer.U4.IntegrationTests/TenantAdministrativeModelTests.cs"
+    },
+    {
+      "path": "tests/IdentityServer.U4.IntegrationTests/TenantMoveTests.cs"
+    },
+    {
+      "path": "tests/IdentityServer.U4.IntegrationTests/packages.lock.json"
+    },
+    {
+      "path": "tests/IdentityServer.U4.Tests/IdentityServer.U4.Tests.csproj"
+    },
+    {
+      "path": "tests/IdentityServer.U4.Tests/PlatformRolesTests.cs"
+    },
+    {
+      "path": "tests/IdentityServer.U4.Tests/SupportActorTests.cs"
+    },
+    {
+      "path": "tests/IdentityServer.U4.Tests/packages.lock.json"
+    }
+  ]
+}

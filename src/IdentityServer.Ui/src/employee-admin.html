@@ -1,0 +1,85 @@
+<main>
+  <h1>Employee tenant administration</h1>
+  <p role="status" aria-live="polite" data-testid="employee-admin-status">{{ status() }}</p>
+  @if (ready()) {
+    <section aria-labelledby="provision-title">
+      <h2 id="provision-title">Provision a tenant</h2>
+      <form #provisionForm (submit)="provision($event, provisionForm)">
+        <label>Operation ID <input name="operationId" required data-testid="provision-id"></label>
+        <label>Tenant slug <input name="slug" required maxlength="63" data-testid="provision-slug"></label>
+        <label>Tenant name <input name="displayName" required maxlength="160" data-testid="provision-name"></label>
+        <label>Initial administrator email <input type="email" name="initialAdministratorEmail" required data-testid="provision-email"></label>
+        <button type="submit" [disabled]="busy()" data-testid="provision-submit">Provision tenant</button>
+      </form>
+    </section>
+
+    <section aria-labelledby="suspend-title">
+      <h2 id="suspend-title">Suspend or reactivate a tenant</h2>
+      <form #suspendForm (submit)="suspend($event, suspendForm)">
+        <label>Tenant ID <input name="tenantId" required data-testid="suspend-tenant"></label>
+        <label>Operation ID <input name="operationId" required data-testid="suspend-operation"></label>
+        <label>Action
+          <select name="action" data-testid="suspend-action">
+            <option value="suspend">Suspend</option>
+            <option value="reactivate">Reactivate</option>
+          </select>
+        </label>
+        <button type="submit" [disabled]="busy()" data-testid="suspend-submit">Save tenant status</button>
+      </form>
+    </section>
+
+    @if (mayManageEmployees()) {
+      <section aria-labelledby="role-title">
+        <h2 id="role-title">Manage a platform administrator</h2>
+        <form #employeeRoleForm (submit)="employeeRole($event, employeeRoleForm)">
+          <label>Employee ID <input name="employeeId" required data-testid="employee-role-id"></label>
+          <label>Operation ID <input name="operationId" required data-testid="employee-role-operation"></label>
+          <label>Action
+            <select name="action" data-testid="employee-role-action">
+              <option value="enable">Grant platform administrator</option>
+              <option value="disable">Remove platform administrator</option>
+            </select>
+          </label>
+          <button type="submit" [disabled]="busy()" data-testid="employee-role-submit">Save employee role</button>
+        </form>
+      </section>
+    }
+
+    <section aria-labelledby="schedule-title">
+      <h2 id="schedule-title">Schedule a storage move</h2>
+      <form #moveForm (submit)="move($event, moveForm)">
+        <label>Tenant ID <input name="tenantId" required data-testid="schedule-tenant"></label>
+        <label>Operation ID <input name="operationId" required data-testid="schedule-id"></label>
+        <label>Destination route <input name="targetRoute" required data-testid="schedule-target"></label>
+        <label>Window start with UTC offset <input name="startsAt" required data-testid="schedule-start"></label>
+        <label>Window end with UTC offset <input name="endsAt" required data-testid="schedule-end"></label>
+        <button type="submit" [disabled]="busy()" data-testid="schedule-submit">Record agreed window</button>
+      </form>
+    </section>
+
+    <section aria-labelledby="operate-title">
+      <h2 id="operate-title">Manage an approved move</h2>
+      <form #operateForm (submit)="operate($event, operateForm)">
+        <label>Tenant ID <input name="tenantId" required data-testid="operate-tenant"></label>
+        <label>Operation ID <input name="operationId" required data-testid="operate-id"></label>
+        <label>Action
+          <select name="action" data-testid="operate-action">
+            <option value="status">Check maintenance status</option>
+            <option value="execute">Run or resume move</option>
+            <option value="abort">Stop before cutover</option>
+          </select>
+        </label>
+        <button type="submit" [disabled]="busy()" data-testid="operate-submit">Continue</button>
+      </form>
+      @if (maintenance(); as move) {
+        <dl data-testid="maintenance-details">
+          <dt>Tenant</dt><dd>{{ move.displayName }}</dd>
+          <dt>Tenant status</dt><dd>{{ move.tenantStatus }}</dd>
+          <dt>Move phase</dt><dd>{{ move.phase }}</dd>
+          <dt>Window starts</dt><dd><time [attr.datetime]="move.windowStartsAt">{{ move.windowStartsAt }}</time></dd>
+          <dt>Window ends</dt><dd><time [attr.datetime]="move.windowEndsAt">{{ move.windowEndsAt }}</time></dd>
+        </dl>
+      }
+    </section>
+  }
+</main>

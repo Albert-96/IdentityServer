@@ -54,7 +54,6 @@ internal sealed class ClientTokenRevocation(TenantBinding binding, TenantDbConte
         if (await audit.SubmitAsync(entry, CancellationToken.None) != AuditSubmission.Accepted)
         {
             logger.LogError("Client token revocation committed with audit delivery failure for event {AuditEventId}.", entry.EventId);
-            context.Reject(Errors.TemporarilyUnavailable);
         }
     }
 }

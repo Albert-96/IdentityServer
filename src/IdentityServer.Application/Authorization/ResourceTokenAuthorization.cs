@@ -54,6 +54,28 @@ public sealed class ResourceTokenAuthorization(DPoPProofValidator proofValidator
             (thumbprint = ReadThumbprint(value.Value)) is not null;
     }
 
+    public static bool TryReadSupportActor(ClaimsPrincipal principal, out Guid actor)
+    {
+        actor = Guid.Empty;
+        if (Claim(principal, "act") is not { Length: > 0 and <= 128 } json)
+        {
+            return false;
+        }
+
+        try
+        {
+            using var document = JsonDocument.Parse(json);
+            return document.RootElement.ValueKind == JsonValueKind.Object &&
+                document.RootElement.EnumerateObject().ToArray() is [var property] &&
+                property.NameEquals("sub") && property.Value.ValueKind == JsonValueKind.String &&
+                Guid.TryParseExact(property.Value.GetString(), "D", out actor) && actor != Guid.Empty;
+        }
+        catch (JsonException)
+        {
+            return false;
+        }
+    }
+
     private static bool HasSubjectKind(ClaimsPrincipal principal, OAuthSubjectKind expected)
     {
         var kind = Claim(principal, "subject_kind");
@@ -63,7 +85,8 @@ public sealed class ResourceTokenAuthorization(DPoPProofValidator proofValidator
             OAuthSubjectKind.Service => kind == "service" && subject is not null &&
                 subject.StartsWith("client:", StringComparison.Ordinal) && Guid.TryParse(subject.AsSpan(7), out _),
             OAuthSubjectKind.User => kind == "user" && Guid.TryParse(subject, out _),
-            OAuthSubjectKind.Support => kind == "support" && Guid.TryParse(subject, out _),
+            OAuthSubjectKind.Support => kind == "support" && Guid.TryParse(subject, out var localSupport) &&
+                localSupport != Guid.Empty && TryReadSupportActor(principal, out _),
             _ => false,
         };
     }

@@ -3,7 +3,7 @@ namespace IdentityServer.Application.Identity;
 using IdentityServer.Domain.Identity;
 
 public sealed record PrivacyOwner(TenantAccountId Account, Guid RequestId);
-public sealed record AccountExport(Guid SubjectId, string Email, AuthenticatorMethod[] EnrolledMethods);
+public sealed record AccountExport(Guid SubjectId, string Email, AuthenticatorMethod[] EnrolledMethods, string? DisplayName = null);
 public sealed record PrivacyLease(PrivacyOwner Owner, DateTimeOffset Deadline);
 public sealed record InterruptedErasure(PrivacyOwner Owner, string PolicyRevision, DateTimeOffset AuthorizationCutoff);
 public sealed record ErasureRecoveryJournal(IReadOnlyList<ErasureReplayEntry> Completed, IReadOnlyList<InterruptedErasure> Pending);

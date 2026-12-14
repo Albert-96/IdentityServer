@@ -34,9 +34,9 @@ export async function submitInteraction(path: string, csrfToken: string, body: o
   return readResponse(await submitJson(path, csrfToken, body));
 }
 
-export function submitJson(path: string, csrfToken: string, body: object): Promise<Response> {
+export function submitJson(path: string, csrfToken: string, body: object, method: 'POST' | 'PUT' = 'POST'): Promise<Response> {
   return fetch(path, {
-    method: 'POST',
+    method,
     credentials: 'same-origin',
     cache: 'no-store',
     headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken },

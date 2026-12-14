@@ -85,13 +85,9 @@ public sealed class AccountLogoutController : ControllerBase
         }
 
         await HttpContext.SignOutAsync(IssuerClaims.CookieScheme);
-        var audit = await Service<AccountAudit>().MutationAsync(new(session.TenantId, session.UserId, session.SessionId, BrowserResponses.TraceId()),
+        await Service<AccountAudit>().MutationAsync(new(session.TenantId, session.UserId, session.SessionId, BrowserResponses.TraceId()),
             AuditEventType.TokenRevocation, AuditAction.Revoke, AuditObjectType.Session, session.SessionId, AuditOutcome.Succeeded,
-            HttpContext.RequestAborted);
-        if (audit != AuditSubmission.Accepted)
-        {
-            return BrowserResponses.Unavailable();
-        }
+            CancellationToken.None);
 
         return destination is null ? Completed() : Results.Redirect(continuation.State is { } state
             ? QueryHelpers.AddQueryString(destination, "state", state) : destination);

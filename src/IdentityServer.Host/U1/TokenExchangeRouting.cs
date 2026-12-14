@@ -29,8 +29,20 @@ internal sealed class ValidateExchangeTargets(IServiceProvider services) : IOpen
 
         var targets = context.Request.GetAudiences().Concat(context.Request.GetResources())
             .Distinct(StringComparer.Ordinal).ToArray();
+        var settings = services.GetRequiredService<IssuerSettings>();
+        if (IdentityServer.Host.U4.EmployeeSupportExchange.IsRequested(context.Request, settings))
+        {
+            if (!IdentityServer.Host.U4.EmployeeSupportExchange.HasExpectedRequest(context.Request, settings) ||
+                services.GetRequiredService<TenantBinding>().TenantId != settings.ProductTenantId)
+            {
+                context.Reject(Errors.InvalidTarget);
+            }
+
+            return;
+        }
+
         if (targets is not [var target] || services.GetRequiredService<TenantBinding>().TenantId is not { } tenantId ||
-            string.Equals(target, services.GetRequiredService<IssuerSettings>().InternalTenantOperationsAudience, StringComparison.Ordinal))
+            string.Equals(target, settings.InternalTenantOperationsAudience, StringComparison.Ordinal))
         {
             context.Reject(Errors.InvalidTarget);
             return;

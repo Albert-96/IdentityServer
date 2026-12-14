@@ -25,6 +25,7 @@ public sealed partial class TenantDbContext(DbContextOptions<TenantDbContext> op
         ConfigureClientCredentialModel(modelBuilder);
         ConfigureDeviceAuthorizationModel(modelBuilder);
         ConfigureAccountModel(modelBuilder);
+        ConfigureTenantAdminModel(modelBuilder);
     }
 
     private void ConfigureApplicationModel(ModelBuilder model)
@@ -33,6 +34,7 @@ public sealed partial class TenantDbContext(DbContextOptions<TenantDbContext> op
         users.HasKey(user => new { user.TenantId, user.UserId });
         users.Property(user => user.Email).HasMaxLength(254);
         users.Property(user => user.UserName).HasMaxLength(254);
+        users.Property(user => user.DisplayName).HasMaxLength(200);
         users.Property(user => user.CredentialReference).HasMaxLength(1024);
         users.Property<string>("NormalizedEmail").HasMaxLength(254)
             .HasComputedColumnSql("UPPER(LTRIM(RTRIM([Email])))", stored: true);
@@ -53,7 +55,8 @@ public sealed partial class TenantDbContext(DbContextOptions<TenantDbContext> op
         var resources = model.Entity<ApiResource>();
         resources.HasKey(resource => new { resource.TenantId, resource.ResourceId });
         resources.HasIndex(resource => new { resource.TenantId, resource.Name }).IsUnique();
-        resources.Property(resource => resource.Name).HasMaxLength(128);
+        resources.Property(resource => resource.Name).HasMaxLength(200);
+        resources.Property(resource => resource.DisplayName).HasMaxLength(200);
         resources.Property(resource => resource.TokenPolicy).HasMaxLength(32);
         resources.Property(resource => resource.RequireDPoP).HasDefaultValue(false);
         resources.HasQueryFilter(resource => resource.TenantId == CurrentTenantId);
@@ -72,6 +75,7 @@ public sealed partial class TenantDbContext(DbContextOptions<TenantDbContext> op
         scopes.Metadata.RemoveIndex([scopes.Property(scope => scope.Name).Metadata]);
         scopes.HasIndex(scope => new { scope.TenantId, scope.Name }).IsUnique();
         scopes.Property(scope => scope.Name).UseCollation("Latin1_General_100_BIN2");
+        scopes.Property(scope => scope.AlwaysRequireConsent).HasDefaultValue(false);
         scopes.HasOne<ApiResource>().WithMany().HasForeignKey(scope => new { scope.TenantId, scope.ResourceId });
         scopes.HasQueryFilter(scope => scope.TenantId == CurrentTenantId);
 

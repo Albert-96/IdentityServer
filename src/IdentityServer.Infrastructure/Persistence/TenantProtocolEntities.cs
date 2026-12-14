@@ -29,6 +29,7 @@ public sealed class TenantToken : OpenIddictEntityFrameworkCoreToken<Guid, Tenan
 public sealed class TenantScope : OpenIddictEntityFrameworkCoreScope<Guid>, ITenantProtocolEntity
 {
     public Guid TenantId { get; set; }
+    public bool AlwaysRequireConsent { get; set; }
     public string[] Claims { get; set; } = [];
     public Guid ResourceId { get; set; }
 }

@@ -67,14 +67,10 @@ public sealed class AdminClientController : ControllerBase
         var result = await credentials.CheckAsync(tenant.TenantId, input.Email, input.Password, context.RequestAborted);
         var allowed = result.Authenticated && result.KnownActor.HasValue &&
             await accounts.HasRegistrationPermissionAsync(tenant.TenantId, result.KnownActor.Value, context.RequestAborted);
-        if (!await BrowserResponses.AuditAuthenticationAsync(context, tenant.TenantId, result.KnownActor,
-            allowed ? AuditOutcome.Succeeded : AuditOutcome.Denied, allowed ? null : AuditReason.InvalidCredentials))
-        {
-            return BrowserResponses.Unavailable();
-        }
-
         if (!allowed)
         {
+            await BrowserResponses.AuditAuthenticationAsync(context, tenant.TenantId, result.KnownActor,
+                AuditOutcome.Denied, AuditReason.InvalidCredentials);
             return BrowserResponses.SignInDenied();
         }
 
@@ -89,6 +85,8 @@ public sealed class AdminClientController : ControllerBase
             result.CredentialVersion ?? 0);
         await state.StoreSessionAsync(session);
         await BrowserResponses.RememberSessionAsync(context, session);
+        await BrowserResponses.AuditAuthenticationAsync(context, tenant.TenantId, result.KnownActor,
+            AuditOutcome.Succeeded, null);
         return Results.Ok(new { organization = tenant.DisplayName });
     }
 

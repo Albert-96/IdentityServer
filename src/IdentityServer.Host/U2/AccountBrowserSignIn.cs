@@ -32,12 +32,6 @@ internal sealed class AccountBrowserSignIn(ISharedAuthorizationState state, Acco
             return BrowserResponses.SignInDenied();
         }
 
-        if (await audit.AuthenticationAsync(new(client.TenantId, subjectId, attempt, BrowserResponses.TraceId()),
-            method, AuditOutcome.Succeeded, null, cancellationToken) != AuditSubmission.Accepted)
-        {
-            return BrowserResponses.Unavailable();
-        }
-
         var authenticated = request with { UserId = subjectId, SessionId = session.SessionId,
             PrimaryCredentialVersion = null, PrimaryAuthenticatedAt = null };
         await state.StoreSessionAsync(session);
@@ -48,6 +42,8 @@ internal sealed class AccountBrowserSignIn(ISharedAuthorizationState state, Acco
         }
 
         await BrowserResponses.RememberSessionAsync(context, session);
+        await audit.AuthenticationAsync(new(client.TenantId, subjectId, attempt, BrowserResponses.TraceId()),
+            method, AuditOutcome.Succeeded, null, CancellationToken.None);
         return Next(authenticated, client, session);
     }
 
@@ -59,7 +55,8 @@ internal sealed class AccountBrowserSignIn(ISharedAuthorizationState state, Acco
                 : Results.Ok(new { stage = "consent", client = client.DisplayName ?? client.ClientId, scopes = request.Scopes, csrfToken });
 
     public static bool IsExempt(BrowserAuthorizationRequest request, ClientPolicy client, IssuerSettings settings) =>
-        !request.RequireConsent && client.FirstParty && settings.AllowsConsentExemption(client.TenantId, client.ClientId);
+        !request.RequireConsent && client.FirstParty && !client.ScopeConsentRequired &&
+        settings.AllowsConsentExemption(client.TenantId, client.ClientId);
 
     public static AuthenticationAssurance Required(AccountPolicies policies, BrowserAuthorizationRequest request)
     {

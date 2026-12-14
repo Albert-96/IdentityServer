@@ -65,7 +65,8 @@ public sealed class ClientCredentialStore(TenantDbContext database, TenantBindin
             throw new ArgumentException("Credential operation IDs must be nonempty.");
         }
 
-        await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
+        await using var transaction = database.Database.CurrentTransaction is null
+            ? await database.Database.BeginTransactionAsync(cancellationToken) : null;
         if (await applications.FindByClientIdAsync(clientId, cancellationToken) is not TenantApplication app)
         {
             return new(ClientCredentialResult.NotFound);
@@ -138,11 +139,19 @@ public sealed class ClientCredentialStore(TenantDbContext database, TenantBindin
             // The native manager hashes the secret and advances the application's
             // concurrency token. Its scoped EF store commits all tracked changes.
             await applications.UpdateAsync(app, secret, cancellationToken);
-            await transaction.CommitAsync(cancellationToken);
+            if (transaction is not null)
+            {
+                await transaction.CommitAsync(cancellationToken);
+            }
         }
         catch (Exception error) when (error is OpenIddictExceptions.ConcurrencyException or DbUpdateConcurrencyException ||
             error is DbUpdateException { InnerException: SqlException { Number: 2601 or 2627 } })
         {
+            if (transaction is null)
+            {
+                throw;
+            }
+
             await transaction.RollbackAsync(cancellationToken);
             await transaction.DisposeAsync();
             database.ChangeTracker.Clear();

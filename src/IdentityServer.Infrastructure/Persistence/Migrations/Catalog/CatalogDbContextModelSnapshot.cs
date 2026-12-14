@@ -16,7 +16,7 @@ partial class CatalogDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261122192701_InitialCatalog";
+    public override string LastMigrationId => "20261210043051_AuditSpool";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -26,6 +26,123 @@ partial class CatalogDbContextModelSnapshot : ModelSnapshot
             .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
         SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
+
+        modelBuilder.Entity("IdentityServer.Domain.AdminPermissions.AdministrativeAuditHandoff", b =>
+            {
+                b.Property<Guid>("TenantId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<Guid>("EventId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<int>("Attempts")
+                    .HasColumnType("int");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("datetimeoffset");
+
+                b.Property<DateTimeOffset?>("DeliveredAt")
+                    .HasColumnType("datetimeoffset");
+
+                b.Property<DateTimeOffset?>("RetryAfter")
+                    .HasColumnType("datetimeoffset");
+
+                b.Property<string>("SafePayload")
+                    .IsRequired()
+                    .HasMaxLength(4096)
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<byte[]>("Version")
+                    .IsConcurrencyToken()
+                    .IsRequired()
+                    .ValueGeneratedOnAddOrUpdate()
+                    .HasColumnType("rowversion");
+
+                b.HasKey("TenantId", "EventId");
+
+                b.HasIndex("DeliveredAt", "RetryAfter");
+
+                b.ToTable("AdministrativeAudit");
+            });
+
+        modelBuilder.Entity("IdentityServer.Domain.AdminPermissions.EmployeeSupportRequest", b =>
+            {
+                b.Property<Guid>("RequestId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<Guid>("EmployeeId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<DateTimeOffset>("OccurredAt")
+                    .HasColumnType("datetimeoffset");
+
+                b.Property<string>("Outcome")
+                    .IsRequired()
+                    .HasMaxLength(32)
+                    .HasColumnType("nvarchar(32)");
+
+                b.Property<Guid>("TargetTenantId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<DateTimeOffset?>("TokenExpiresAt")
+                    .HasColumnType("datetimeoffset");
+
+                b.HasKey("RequestId");
+
+                b.HasIndex("TargetTenantId", "OccurredAt");
+
+                b.ToTable("EmployeeSupportRequests");
+            });
+
+        modelBuilder.Entity("IdentityServer.Domain.Audit.AuditSpoolRecord", b =>
+            {
+                b.Property<Guid>("EventId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<int?>("AcceptedCount")
+                    .HasColumnType("int");
+
+                b.Property<DateTimeOffset?>("AttemptedAt")
+                    .HasColumnType("datetimeoffset");
+
+                b.Property<Guid?>("BatchId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("Disposition")
+                    .HasMaxLength(32)
+                    .HasColumnType("nvarchar(32)");
+
+                b.Property<string>("PayloadDigest")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("nvarchar(64)");
+
+                b.Property<DateTimeOffset>("ReceivedAt")
+                    .HasColumnType("datetimeoffset");
+
+                b.Property<DateTimeOffset?>("ReconciledAt")
+                    .HasColumnType("datetimeoffset");
+
+                b.Property<Guid?>("ReconciledBy")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<int?>("RejectedCount")
+                    .HasColumnType("int");
+
+                b.Property<string>("SafePayload")
+                    .HasMaxLength(4096)
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<int>("State")
+                    .HasColumnType("int");
+
+                b.HasKey("EventId");
+
+                b.HasIndex("State", "ReceivedAt");
+
+                b.ToTable("AuditSpool");
+            });
 
         modelBuilder.Entity("IdentityServer.Domain.Tenants.EmailDomainMapping", b =>
             {
@@ -50,10 +167,69 @@ partial class CatalogDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("EmailDomains");
             });
 
+        modelBuilder.Entity("IdentityServer.Domain.Tenants.TenantLifecycleOperation", b =>
+            {
+                b.Property<Guid>("OperationId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<long>("AdmissionGeneration")
+                    .HasColumnType("bigint");
+
+                b.Property<DateTimeOffset?>("CutOverAt")
+                    .HasColumnType("datetimeoffset");
+
+                b.Property<int>("Kind")
+                    .HasColumnType("int");
+
+                b.Property<int>("Phase")
+                    .HasColumnType("int");
+
+                b.Property<string>("SourceRoute")
+                    .HasMaxLength(128)
+                    .HasColumnType("nvarchar(128)");
+
+                b.Property<string>("TargetRoute")
+                    .IsRequired()
+                    .HasMaxLength(128)
+                    .HasColumnType("nvarchar(128)");
+
+                b.Property<Guid>("TenantId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("VerificationDigest")
+                    .HasMaxLength(64)
+                    .HasColumnType("nvarchar(64)");
+
+                b.Property<byte[]>("Version")
+                    .IsConcurrencyToken()
+                    .IsRequired()
+                    .ValueGeneratedOnAddOrUpdate()
+                    .HasColumnType("rowversion");
+
+                b.Property<DateTimeOffset?>("WindowEndsAt")
+                    .HasColumnType("datetimeoffset");
+
+                b.Property<DateTimeOffset?>("WindowStartsAt")
+                    .HasColumnType("datetimeoffset");
+
+                b.HasKey("OperationId");
+
+                b.HasIndex("TenantId", "Phase");
+
+                b.ToTable("LifecycleOperations");
+            });
+
         modelBuilder.Entity("IdentityServer.Domain.Tenants.TenantRecord", b =>
             {
                 b.Property<Guid>("TenantId")
                     .HasColumnType("uniqueidentifier");
+
+                b.Property<long>("AdmissionGeneration")
+                    .IsConcurrencyToken()
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint")
+                    .HasDefaultValue(0L);
 
                 b.Property<string>("ConnectionReference")
                     .IsRequired()
@@ -89,6 +265,15 @@ partial class CatalogDbContextModelSnapshot : ModelSnapshot
             });
 
         modelBuilder.Entity("IdentityServer.Domain.Tenants.EmailDomainMapping", b =>
+            {
+                b.HasOne("IdentityServer.Domain.Tenants.TenantRecord", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("IdentityServer.Domain.Tenants.TenantLifecycleOperation", b =>
             {
                 b.HasOne("IdentityServer.Domain.Tenants.TenantRecord", null)
                     .WithMany()

@@ -1,0 +1,128 @@
+{
+  "stage": "infrastructure-design",
+  "unit": "u4-tenant-and-employee-admin",
+  "upstream_ids": [
+    "NFR2.1",
+    "NFR2.2",
+    "NFR1.1",
+    "NFR1.2",
+    "NFR1.3",
+    "NFR1.4",
+    "NFR6.1",
+    "NFR3.1",
+    "NFR3.2",
+    "NFR3.3",
+    "NFR3.4",
+    "NFR3.5",
+    "NFR4.1",
+    "NFR9.1",
+    "NFR7.1",
+    "NFR7.2",
+    "NFR8.1",
+    "NFR10.1",
+    "NFR5.1",
+    "NFR5.2"
+  ],
+  "coverage": [
+    {
+      "id": "NFR2.1",
+      "status": "OK",
+      "target": "Monitoring success and latency"
+    },
+    {
+      "id": "NFR2.2",
+      "status": "OK",
+      "target": "Deployment sizing and move window risk"
+    },
+    {
+      "id": "NFR1.1",
+      "status": "OK",
+      "target": "Deployment networking and local qualification"
+    },
+    {
+      "id": "NFR1.2",
+      "status": "OK",
+      "target": "Local bootstrap authorization qualification"
+    },
+    {
+      "id": "NFR1.3",
+      "status": "OK",
+      "target": "Employee routing boundary and local qualification"
+    },
+    {
+      "id": "NFR1.4",
+      "status": "OK",
+      "target": "External secret configuration and HTTPS"
+    },
+    {
+      "id": "NFR6.1",
+      "status": "OK",
+      "target": "Storage placement and audit handoff"
+    },
+    {
+      "id": "NFR3.1",
+      "status": "OK",
+      "target": "SQL stores and deferred platform qualification"
+    },
+    {
+      "id": "NFR3.2",
+      "status": "OK",
+      "target": "Per-tenant sizing and copy controls"
+    },
+    {
+      "id": "NFR3.3",
+      "status": "OK",
+      "target": "SQL catalog admission generation and tenant fences"
+    },
+    {
+      "id": "NFR3.4",
+      "status": "OK",
+      "target": "Durable cutover markers and local recovery rehearsal"
+    },
+    {
+      "id": "NFR3.5",
+      "status": "OK",
+      "target": "Move window and platform recovery qualification"
+    },
+    {
+      "id": "NFR4.1",
+      "status": "OK",
+      "target": "Redis and authoritative SQL catalog generation"
+    },
+    {
+      "id": "NFR9.1",
+      "status": "OK",
+      "target": "Packaging and local database rehearsal"
+    },
+    {
+      "id": "NFR7.1",
+      "status": "OK",
+      "target": "Pipeline locked build"
+    },
+    {
+      "id": "NFR7.2",
+      "status": "OK",
+      "target": "Local qualification and analyzer checks"
+    },
+    {
+      "id": "NFR8.1",
+      "status": "N/A",
+      "target": "Browser accessibility is verified in the application layer"
+    },
+    {
+      "id": "NFR10.1",
+      "status": "N/A",
+      "target": "Product and security outcome measures use application and release evidence"
+    },
+    {
+      "id": "NFR5.1",
+      "status": "OK",
+      "target": "Audit handoff storage and retry monitoring"
+    },
+    {
+      "id": "NFR5.2",
+      "status": "OK",
+      "target": "Monitoring move phase and audit backlog"
+    }
+  ]
+}

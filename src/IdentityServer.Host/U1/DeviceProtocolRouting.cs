@@ -14,10 +14,11 @@ using static OpenIddict.Server.OpenIddictServerEvents;
 
 namespace IdentityServer.Host.U1;
 
-internal sealed class AttachUserAuthorization(IServiceProvider services) : IOpenIddictServerHandler<ProcessSignInContext>
+internal sealed class AttachUserAuthorization(IServiceProvider services, IHttpContextAccessor accessor) : IOpenIddictServerHandler<ProcessSignInContext>
 {
     public ValueTask HandleAsync(ProcessSignInContext context) =>
-        context.EndpointType is OpenIddictServerEndpointType.DeviceAuthorization or OpenIddictServerEndpointType.PushedAuthorization
+        context.EndpointType is OpenIddictServerEndpointType.DeviceAuthorization or OpenIddictServerEndpointType.PushedAuthorization ||
+        accessor.HttpContext?.Items.ContainsKey(IdentityServer.Host.U4.EmployeeSupportExchange.PendingSupport) == true
             ? ValueTask.CompletedTask
             : ActivatorUtilities.CreateInstance<OpenIddictServerHandlers.AttachAuthorization>(services).HandleAsync(context);
 }

@@ -1,0 +1,7 @@
+main { max-width: 48rem; margin: 2rem auto; padding: 0 1rem; }
+section { margin-block: 2rem; }
+form { display: grid; gap: 0.75rem; max-width: 36rem; }
+label { display: grid; gap: 0.25rem; }
+input, select, button { font: inherit; padding: 0.5rem; }
+button { justify-self: start; }
+:focus-visible { outline: 2px solid #004bb4; outline-offset: 3px; }

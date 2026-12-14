@@ -54,9 +54,9 @@ public sealed partial class PrivacyStore(TenantDbContext database, TenantBinding
 
     public async Task<AccountExport?> ReadExportAsync(TenantAccountId account, CancellationToken cancellationToken)
     {
-        var email = await Account(account).Where(user => user.Status == UserStatus.Active)
-            .Select(user => user.Email).SingleOrDefaultAsync(cancellationToken);
-        if (email is null)
+        var profile = await Account(account).Where(user => user.Status == UserStatus.Active)
+            .Select(user => new { user.Email, user.DisplayName }).SingleOrDefaultAsync(cancellationToken);
+        if (profile is null)
         {
             return null;
         }
@@ -64,7 +64,7 @@ public sealed partial class PrivacyStore(TenantDbContext database, TenantBinding
         var methods = await database.Authenticators.Where(factor => factor.TenantId == account.TenantId &&
             factor.UserId == account.UserId && factor.Status == AuthenticatorStatus.Enrolled)
             .Select(factor => factor.Method).Distinct().ToArrayAsync(cancellationToken);
-        return new(account.UserId, email, methods);
+        return new(account.UserId, profile.Email, methods, profile.DisplayName);
     }
 
     public async Task<bool> TryEraseIdentityAsync(PrivacyLease lease, DateTimeOffset now, CancellationToken cancellationToken)
@@ -117,9 +117,10 @@ public sealed partial class PrivacyStore(TenantDbContext database, TenantBinding
         // A tombstone keeps the existing Authorization foreign keys compatible with retained metadata.
         var erasedAddress = $"erased-{account.UserId:N}@invalid";
         await Account(account).Where(user => user.Email != erasedAddress || user.Status != UserStatus.Disabled ||
-            user.CredentialReference != null).ExecuteUpdateAsync(set => set.SetProperty(user => user.Status, UserStatus.Disabled)
+            user.CredentialReference != null || user.DisplayName != null).ExecuteUpdateAsync(set => set.SetProperty(user => user.Status, UserStatus.Disabled)
                 .SetProperty(user => user.Email, erasedAddress)
                 .SetProperty(user => user.UserName, erasedAddress)
+                .SetProperty(user => user.DisplayName, (string?)null)
                 .SetProperty(user => user.CredentialReference, (string?)null)
                 .SetProperty(user => user.LockoutUntil, (DateTimeOffset?)null)
                 .SetProperty(user => user.FailedCredentialAttempts, 0), cancellationToken);

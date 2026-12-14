@@ -16,7 +16,7 @@ partial class TenantDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261208124305_ApiResourceProofPolicy";
+    public override string LastMigrationId => "20261210034600_TenantUserDisplayName";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -56,6 +56,73 @@ partial class TenantDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("AdminRoleGrants");
             });
 
+        modelBuilder.Entity("IdentityServer.Domain.AdminPermissions.AdministrativeAuditHandoff", b =>
+            {
+                b.Property<Guid>("TenantId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<Guid>("EventId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<int>("Attempts")
+                    .HasColumnType("int");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("datetimeoffset");
+
+                b.Property<DateTimeOffset?>("DeliveredAt")
+                    .HasColumnType("datetimeoffset");
+
+                b.Property<DateTimeOffset?>("RetryAfter")
+                    .HasColumnType("datetimeoffset");
+
+                b.Property<string>("SafePayload")
+                    .IsRequired()
+                    .HasMaxLength(4096)
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<byte[]>("Version")
+                    .IsConcurrencyToken()
+                    .IsRequired()
+                    .ValueGeneratedOnAddOrUpdate()
+                    .HasColumnType("rowversion");
+
+                b.HasKey("TenantId", "EventId");
+
+                b.HasIndex("TenantId", "DeliveredAt", "RetryAfter");
+
+                b.ToTable("AdministrativeAudit");
+            });
+
+        modelBuilder.Entity("IdentityServer.Domain.AdminPermissions.TenantApiReplay", b =>
+            {
+                b.Property<Guid>("TenantId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("OperationKey")
+                    .HasMaxLength(64)
+                    .HasColumnType("nvarchar(64)");
+
+                b.Property<DateTimeOffset>("ExpiresAt")
+                    .HasColumnType("datetimeoffset");
+
+                b.Property<string>("ProtectedResponse")
+                    .IsRequired()
+                    .HasMaxLength(4096)
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<string>("RequestDigest")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("nvarchar(64)");
+
+                b.HasKey("TenantId", "OperationKey");
+
+                b.HasIndex("TenantId", "ExpiresAt");
+
+                b.ToTable("TenantApiReplays");
+            });
+
         modelBuilder.Entity("IdentityServer.Domain.ClientRegistry.ApiResource", b =>
             {
                 b.Property<Guid>("TenantId")
@@ -64,10 +131,14 @@ partial class TenantDbContextModelSnapshot : ModelSnapshot
                 b.Property<Guid>("ResourceId")
                     .HasColumnType("uniqueidentifier");
 
+                b.Property<string>("DisplayName")
+                    .HasMaxLength(200)
+                    .HasColumnType("nvarchar(200)");
+
                 b.Property<string>("Name")
                     .IsRequired()
-                    .HasMaxLength(128)
-                    .HasColumnType("nvarchar(128)");
+                    .HasMaxLength(200)
+                    .HasColumnType("nvarchar(200)");
 
                 b.Property<bool>("RequireDPoP")
                     .ValueGeneratedOnAdd()
@@ -174,6 +245,9 @@ partial class TenantDbContextModelSnapshot : ModelSnapshot
                 b.Property<Guid>("InvitationId")
                     .HasColumnType("uniqueidentifier");
 
+                b.Property<Guid?>("CreatedByUserId")
+                    .HasColumnType("uniqueidentifier");
+
                 b.Property<DateTimeOffset>("ExpiresAt")
                     .HasColumnType("datetimeoffset");
 
@@ -197,6 +271,8 @@ partial class TenantDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("int");
 
                 b.HasKey("TenantId", "InvitationId");
+
+                b.HasIndex("TenantId", "CreatedByUserId");
 
                 b.HasIndex("TenantId", "PendingUserId")
                     .IsUnique();
@@ -349,6 +425,10 @@ partial class TenantDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(256)
                     .HasColumnType("nvarchar(256)");
 
+                b.Property<string>("DisplayName")
+                    .HasMaxLength(200)
+                    .HasColumnType("nvarchar(200)");
+
                 b.Property<long>("Revision")
                     .IsConcurrencyToken()
                     .HasColumnType("bigint");
@@ -384,6 +464,10 @@ partial class TenantDbContextModelSnapshot : ModelSnapshot
                     .ValueGeneratedOnAdd()
                     .HasColumnType("bigint")
                     .HasDefaultValue(0L);
+
+                b.Property<string>("DisplayName")
+                    .HasMaxLength(200)
+                    .HasColumnType("nvarchar(200)");
 
                 b.Property<string>("Email")
                     .IsRequired()
@@ -459,6 +543,35 @@ partial class TenantDbContextModelSnapshot : ModelSnapshot
                     .IsUnique();
 
                 b.ToTable("UserLogins");
+            });
+
+        modelBuilder.Entity("IdentityServer.Domain.Tenants.TenantWriteFence", b =>
+            {
+                b.Property<Guid>("TenantId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<bool>("Closed")
+                    .HasColumnType("bit");
+
+                b.Property<long>("Generation")
+                    .HasColumnType("bigint");
+
+                b.Property<Guid>("OperationId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("VerificationDigest")
+                    .HasMaxLength(64)
+                    .HasColumnType("nvarchar(64)");
+
+                b.Property<byte[]>("Version")
+                    .IsConcurrencyToken()
+                    .IsRequired()
+                    .ValueGeneratedOnAddOrUpdate()
+                    .HasColumnType("rowversion");
+
+                b.HasKey("TenantId");
+
+                b.ToTable("WriteFences");
             });
 
         modelBuilder.Entity("IdentityServer.Infrastructure.Persistence.DeviceAuthorizationTransaction", b =>
@@ -700,6 +813,11 @@ partial class TenantDbContextModelSnapshot : ModelSnapshot
                     .ValueGeneratedOnAdd()
                     .HasColumnType("uniqueidentifier");
 
+                b.Property<bool>("AlwaysRequireConsent")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bit")
+                    .HasDefaultValue(false);
+
                 b.PrimitiveCollection<string>("Claims")
                     .IsRequired()
                     .HasColumnType("nvarchar(max)");
@@ -854,6 +972,11 @@ partial class TenantDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("IdentityServer.Domain.Identity.Invitation", b =>
             {
+                b.HasOne("IdentityServer.Domain.Identity.TenantUser", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId", "CreatedByUserId")
+                    .OnDelete(DeleteBehavior.NoAction);
+
                 b.HasOne("IdentityServer.Domain.Identity.TenantUser", null)
                     .WithMany()
                     .HasForeignKey("TenantId", "PendingUserId")

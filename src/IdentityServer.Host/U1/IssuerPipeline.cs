@@ -1,5 +1,8 @@
 using IdentityServer.Application.Authorization;
+using IdentityServer.Host.U5;
+using IdentityServer.Infrastructure.Audit;
 using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileProviders;
@@ -23,6 +26,7 @@ internal static class IssuerPipeline
             await Results.StatusCode(StatusCodes.Status500InternalServerError).ExecuteAsync(context);
         }));
 
+        app.Use(TelemetrySignals.CaptureAsync);
         app.Use(async (context, next) =>
         {
             if (!context.Request.IsHttps || !string.Equals(context.Request.Host.Value, issuer.Authority, StringComparison.OrdinalIgnoreCase))
@@ -51,7 +55,12 @@ internal static class IssuerPipeline
         app.UseMiddleware<BrowserFlowMiddleware>();
         app.UseAuthentication();
         app.UseAuthorization();
-        app.UseHealthChecks("/health/live");
+        app.UseHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });
+        app.UseHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check => check.Tags.Contains("ready") });
+        app.MapGet("/health/telemetry", (HttpContext context) =>
+            context.RequestServices.GetService<AuditIncidentReporter>()?.Degraded == true
+                ? Results.StatusCode(StatusCodes.Status503ServiceUnavailable)
+                : Results.NoContent());
         MapUi(app);
         app.MapControllers();
     }

@@ -1,0 +1,9 @@
+# Reliability design
+
+- **NFR3.3** At the agreed off-hours start, close affected-tenant admission for sign-in, refresh, reads, writes, API calls and tenant-scoped jobs. Keep only authorized move and recovery operations open. Drain admitted requests and jobs before establishing the copy watermark. Fence the old tenant write route at the persistence boundary so stale replicas cannot commit. A move operator must verify the drain and fence before copying.
+- **NFR3.4** Persist stages for approved, paused, drained, copied, verified, cut over and reopened, with operation ownership and version checks. Verify source and destination tenant row counts and integrity before a compare-and-set catalog route change. Preserve every acknowledged write during a planned move. Exercise restart in each stage and repeat provisioning using the original IDs. Reopen only after authoritative route validation. Before cutover, rollback may reopen the verified source. After cutover, do not reactivate the source without reconciling writes.
+- **NFR3.5** Measure approved versus actual downtime and report maintenance separately. Keep the 99.9% availability target and five-minute RPO and one-hour RTO for disaster recovery. Require operator intervention if continued closure will exceed the agreed window. Previously issued self-contained JWTs at external APIs may remain valid until expiry, so tenant data activities under U4 go through the admission boundary.
+- **NFR4.1** Test session continuity across two replicas outside maintenance. Test stale route and cached admission at cutover, including an admitted request still holding the old route.
+- **NFR9.1** Exercise migration against catalog, pooled and dedicated stores using the shared image and the separate migration job. Keep backup identity and recovery validation evidence in the runbook.
+
+[Reliability requirements](../nfr-requirements/reliability-requirements.md) · [Approved pause](nfr-design-questions.md)

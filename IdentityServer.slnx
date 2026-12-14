@@ -7,6 +7,7 @@
     <Project Path="src/IdentityServer.Domain/IdentityServer.Domain.csproj" />
     <Project Path="src/IdentityServer.Host/IdentityServer.Host.csproj" />
     <Project Path="src/IdentityServer.Infrastructure/IdentityServer.Infrastructure.csproj" />
+    <Project Path="src/IdentityServer.Migrations/IdentityServer.Migrations.csproj" />
   </Folder>
   <Folder Name="/samples/">
     <Project Path="samples/IdentityServer.SampleApi/IdentityServer.SampleApi.csproj" />
@@ -21,5 +22,10 @@
     <Project Path="tests/IdentityServer.U2.Tests/IdentityServer.U2.Tests.csproj" />
     <Project Path="tests/IdentityServer.U3.IntegrationTests/IdentityServer.U3.IntegrationTests.csproj" />
     <Project Path="tests/IdentityServer.U3.Tests/IdentityServer.U3.Tests.csproj" />
+    <Project Path="tests/IdentityServer.U4.BrowserTests/IdentityServer.U4.BrowserTests.csproj" />
+    <Project Path="tests/IdentityServer.U4.IntegrationTests/IdentityServer.U4.IntegrationTests.csproj" />
+    <Project Path="tests/IdentityServer.U4.Tests/IdentityServer.U4.Tests.csproj" />
+    <Project Path="tests/IdentityServer.U5.IntegrationTests/IdentityServer.U5.IntegrationTests.csproj" />
+    <Project Path="tests/IdentityServer.U5.Tests/IdentityServer.U5.Tests.csproj" />
   </Folder>
 </Solution>

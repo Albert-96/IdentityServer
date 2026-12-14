@@ -1,0 +1,290 @@
+{
+  "stage": "code-generation",
+  "unit": "u4-tenant-and-employee-admin",
+  "upstream_ids": [
+    "AC2.4.1",
+    "AC5.1.1",
+    "AC5.1.2",
+    "AC5.1.3",
+    "AC5.1.4",
+    "AC5.2.1",
+    "AC5.2.2",
+    "AC5.2.3",
+    "AC5.3.1",
+    "AC5.4.1",
+    "AC5.5.1",
+    "AC5.5.2",
+    "AC5.5.3",
+    "AC5.5.4",
+    "AC5.6.1",
+    "AC5.6.2",
+    "AC5.6.3",
+    "AC5.7.1",
+    "AC5.7.2",
+    "AC5.7.3",
+    "AC5.7.4",
+    "AC5.7.5",
+    "NFR2.1",
+    "NFR2.2",
+    "NFR1.1",
+    "NFR1.2",
+    "NFR1.3",
+    "NFR1.4",
+    "NFR6.1",
+    "NFR3.1",
+    "NFR3.2",
+    "NFR3.3",
+    "NFR3.4",
+    "NFR3.5",
+    "NFR4.1",
+    "NFR9.1",
+    "BR1.1",
+    "BR1.2",
+    "BR1.3",
+    "BR2.1",
+    "BR2.2",
+    "BR2.3",
+    "BR3.1",
+    "BR3.2",
+    "BR4.1",
+    "BR4.2",
+    "BR4.3"
+  ],
+  "coverage": [
+    {
+      "id": "AC2.4.1",
+      "status": "OK",
+      "target": "tests/IdentityServer.U4.IntegrationTests/EmployeeSupportExchangeTests.cs"
+    },
+    {
+      "id": "AC5.1.1",
+      "status": "OK",
+      "target": "src/IdentityServer.Infrastructure/Persistence/TenantProvisioningStore.cs"
+    },
+    {
+      "id": "AC5.1.2",
+      "status": "OK",
+      "target": "src/IdentityServer.Host/U4/TenantSupportController.cs"
+    },
+    {
+      "id": "AC5.1.3",
+      "status": "OK",
+      "target": "tests/IdentityServer.U4.IntegrationTests/TenantMoveTests.cs"
+    },
+    {
+      "id": "AC5.1.4",
+      "status": "OK",
+      "target": "tests/IdentityServer.U4.IntegrationTests/AdministrationPortalTests.cs"
+    },
+    {
+      "id": "AC5.2.1",
+      "status": "OK",
+      "target": "src/IdentityServer.Host/U4/TenantPortalController.cs"
+    },
+    {
+      "id": "AC5.2.2",
+      "status": "OK",
+      "target": "tests/IdentityServer.U4.IntegrationTests/EmployeeSupportExchangeTests.cs"
+    },
+    {
+      "id": "AC5.2.3",
+      "status": "OK",
+      "target": "src/IdentityServer.Host/U4/TenantPortalController.cs"
+    },
+    {
+      "id": "AC5.3.1",
+      "status": "OK",
+      "target": "src/IdentityServer.Host/U4/TenantClientsController.cs"
+    },
+    {
+      "id": "AC5.4.1",
+      "status": "OK",
+      "target": "tests/IdentityServer.U4.BrowserTests/EmployeeAdministrationTests.cs"
+    },
+    {
+      "id": "AC5.5.1",
+      "status": "OK",
+      "target": "src/IdentityServer.Host/U4/AdministrativeAuditWorker.cs"
+    },
+    {
+      "id": "AC5.5.2",
+      "status": "N/A",
+      "target": "U5 owns post-acceptance delivery and platform record protection"
+    },
+    {
+      "id": "AC5.5.3",
+      "status": "OK",
+      "target": "src/IdentityServer.Infrastructure/Persistence/AdministrativeAudit.cs"
+    },
+    {
+      "id": "AC5.5.4",
+      "status": "OK",
+      "target": "tests/IdentityServer.U4.IntegrationTests/EmployeeSupportExchangeTests.cs"
+    },
+    {
+      "id": "AC5.6.1",
+      "status": "OK",
+      "target": "src/IdentityServer.Infrastructure/Persistence/PlatformEmployeeRoles.cs"
+    },
+    {
+      "id": "AC5.6.2",
+      "status": "OK",
+      "target": "tests/IdentityServer.U4.IntegrationTests/PlatformBootstrapTests.cs"
+    },
+    {
+      "id": "AC5.6.3",
+      "status": "OK",
+      "target": "src/IdentityServer.Infrastructure/Persistence/TenantAdministratorRoles.cs"
+    },
+    {
+      "id": "AC5.7.1",
+      "status": "OK",
+      "target": "tests/IdentityServer.U4.IntegrationTests/EmployeeSupportExchangeTests.cs"
+    },
+    {
+      "id": "AC5.7.2",
+      "status": "OK",
+      "target": "tests/IdentityServer.U4.IntegrationTests/EmployeeSupportExchangeTests.cs"
+    },
+    {
+      "id": "AC5.7.3",
+      "status": "OK",
+      "target": "tests/IdentityServer.U4.IntegrationTests/EmployeeSupportExchangeTests.cs"
+    },
+    {
+      "id": "AC5.7.4",
+      "status": "OK",
+      "target": "src/IdentityServer.Infrastructure/Persistence/TenantProvisioningStore.cs"
+    },
+    {
+      "id": "AC5.7.5",
+      "status": "OK",
+      "target": "tests/IdentityServer.U4.IntegrationTests/EmployeeSupportExchangeTests.cs"
+    },
+    {
+      "id": "NFR2.1",
+      "status": "N/A",
+      "target": "Representative peak performance requires platform qualification"
+    },
+    {
+      "id": "NFR2.2",
+      "status": "OK",
+      "target": "src/IdentityServer.Infrastructure/Persistence/TenantMoveStore.cs"
+    },
+    {
+      "id": "NFR1.1",
+      "status": "OK",
+      "target": "src/IdentityServer.Host/U4/TenantApiAccess.cs"
+    },
+    {
+      "id": "NFR1.2",
+      "status": "OK",
+      "target": "tests/IdentityServer.U4.IntegrationTests/PlatformBootstrapTests.cs"
+    },
+    {
+      "id": "NFR1.3",
+      "status": "OK",
+      "target": "src/IdentityServer.Host/U4/EmployeeSupportExchange.cs"
+    },
+    {
+      "id": "NFR1.4",
+      "status": "N/A",
+      "target": "Independent penetration testing runs before release"
+    },
+    {
+      "id": "NFR6.1",
+      "status": "OK",
+      "target": "src/IdentityServer.Host/U4/EmployeeSupportExchange.cs"
+    },
+    {
+      "id": "NFR3.1",
+      "status": "N/A",
+      "target": "Representative capacity qualification requires infrastructure"
+    },
+    {
+      "id": "NFR3.2",
+      "status": "OK",
+      "target": "src/IdentityServer.Infrastructure/Persistence/TenantMoveCopy.cs"
+    },
+    {
+      "id": "NFR3.3",
+      "status": "OK",
+      "target": "tests/IdentityServer.U4.IntegrationTests/TenantMoveTests.cs"
+    },
+    {
+      "id": "NFR3.4",
+      "status": "OK",
+      "target": "tests/IdentityServer.U4.IntegrationTests/TenantMoveTests.cs"
+    },
+    {
+      "id": "NFR3.5",
+      "status": "N/A",
+      "target": "Service availability and disaster recovery are release qualification"
+    },
+    {
+      "id": "NFR4.1",
+      "status": "OK",
+      "target": "tests/IdentityServer.U4.IntegrationTests/TenantMoveTests.cs"
+    },
+    {
+      "id": "NFR9.1",
+      "status": "OK",
+      "target": "tests/IdentityServer.U4.IntegrationTests/TenantAdministrativeModelTests.cs"
+    },
+    {
+      "id": "BR1.1",
+      "status": "OK",
+      "target": "src/IdentityServer.Host/U4/EmployeeTenantController.cs"
+    },
+    {
+      "id": "BR1.2",
+      "status": "OK",
+      "target": "src/IdentityServer.Infrastructure/Persistence/TenantProvisioningStore.cs"
+    },
+    {
+      "id": "BR1.3",
+      "status": "OK",
+      "target": "tests/IdentityServer.U4.IntegrationTests/TenantMoveTests.cs"
+    },
+    {
+      "id": "BR2.1",
+      "status": "OK",
+      "target": "src/IdentityServer.Host/U4/TenantApiAccess.cs"
+    },
+    {
+      "id": "BR2.2",
+      "status": "OK",
+      "target": "tests/IdentityServer.U4.IntegrationTests/EmployeeSupportExchangeTests.cs"
+    },
+    {
+      "id": "BR2.3",
+      "status": "OK",
+      "target": "tests/IdentityServer.U4.BrowserTests/EmployeeAdministrationTests.cs"
+    },
+    {
+      "id": "BR3.1",
+      "status": "OK",
+      "target": "tests/IdentityServer.U4.IntegrationTests/PlatformBootstrapTests.cs"
+    },
+    {
+      "id": "BR3.2",
+      "status": "OK",
+      "target": "src/IdentityServer.Infrastructure/Persistence/TenantAdministratorRoles.cs"
+    },
+    {
+      "id": "BR4.1",
+      "status": "OK",
+      "target": "src/IdentityServer.Host/U4/EmployeeSupportExchange.cs"
+    },
+    {
+      "id": "BR4.2",
+      "status": "OK",
+      "target": "src/IdentityServer.Host/U4/TenantSupportController.cs"
+    },
+    {
+      "id": "BR4.3",
+      "status": "OK",
+      "target": "src/IdentityServer.Host/U4/AdministrativeAuditWorker.cs"
+    }
+  ]
+}

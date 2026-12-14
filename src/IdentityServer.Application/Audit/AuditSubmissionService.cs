@@ -58,6 +58,11 @@ public sealed class AuditSubmissionService(IAuditSink sink)
             AuditEventType.AccountAdministration => IsAccountMutation(entry, AuditObjectType.Invitation, AuditObjectType.Account,
                 AuditObjectType.IdentityProvider, AuditObjectType.PrivacyRequest) &&
                 entry.CrudAction is AuditAction.Create or AuditAction.Update or AuditAction.Delete,
+            AuditEventType.PlatformAdministration => entry.ActorUserId.HasValue && entry.ObjectId.HasValue &&
+                entry.AuthMethod is null && entry.SafeReasonCode is null &&
+                entry.CrudAction is AuditAction.Create or AuditAction.Update or AuditAction.Delete &&
+                entry.ObjectType is AuditObjectType.Tenant or AuditObjectType.EmployeeRole or AuditObjectType.SupportRequest or
+                    AuditObjectType.Client or AuditObjectType.Scope or AuditObjectType.ApiResource,
             _ => false,
         };
     }

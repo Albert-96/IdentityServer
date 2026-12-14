@@ -2,11 +2,10 @@ using System.Security.Cryptography.X509Certificates;
 using IdentityServer.Application.Authorization;
 using IdentityServer.Domain.Authorization;
 using IdentityServer.Infrastructure.Persistence;
+using IdentityServer.Host.U4;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.DataProtection;
-using OpenTelemetry.Exporter;
 using OpenIddict.Server;
-using OpenTelemetry.Logs;
 using static OpenIddict.Abstractions.OpenIddictConstants;
 using static OpenIddict.Server.OpenIddictServerEvents;
 
@@ -24,21 +23,12 @@ internal static class IssuerApplication
         services.AddScoped<ResourceTokenAuthorization>();
         services.AddScoped<UserIdentityClaimPolicy>();
         services.AddScoped<DeviceAuthorizationStore>();
+        services.AddScoped<EmployeeSupportExchange>();
         services.AddHealthChecks();
         services.AddControllers(options => options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true);
 
         builder.Logging.AddFilter("OpenIddict", LogLevel.Warning);
         builder.Logging.AddFilter("Microsoft.AspNetCore.Hosting.Diagnostics", LogLevel.Warning);
-        if (builder.Configuration["IdentityServer:OtlpEndpoint"] is { Length: > 0 } endpoint)
-        {
-            builder.Logging.AddFilter<OpenTelemetryLoggerProvider>((category, _) => category == "IdentityServer.Audit.Tier2");
-            builder.Logging.AddOpenTelemetry(options => options.AddOtlpExporter(exporter =>
-            {
-                exporter.Endpoint = new Uri(endpoint);
-                exporter.Protocol = OtlpExportProtocol.HttpProtobuf;
-            }));
-        }
-
         AddBrowserServices(services, settings, encryptionCertificate);
         oidc.AddServer(options =>
         {
@@ -90,6 +80,10 @@ internal static class IssuerApplication
                 .SetOrder(OpenIddictServerHandlers.Exchange.AttachPrincipal.Descriptor.Order + 100));
             options.AddEventHandler<ApplyTokenResponseContext>(handler => handler.UseScopedHandler<TokenExchangeRouting>()
                 .SetOrder(int.MinValue + 101));
+            options.AddEventHandler<ApplyTokenResponseContext>(handler => handler.UseScopedHandler<EmployeeSupportTokenResponse>()
+                .SetOrder(int.MinValue + 102));
+            options.AddEventHandler<GenerateTokenContext>(handler => handler.UseScopedHandler<EmployeeSupportTokenResponse>()
+                .SetOrder(OpenIddictServerHandlers.Protection.CreateTokenEntry.Descriptor.Order - 101));
             options.AddEventHandler<ValidateDeviceAuthorizationRequestContext>(handler => handler.UseScopedHandler<DeviceProtocolRouting>()
                 .SetOrder(int.MinValue + 100));
             options.AddEventHandler<ValidatePushedAuthorizationRequestContext>(handler => handler.UseScopedHandler<PushedAuthorizationRouting>()

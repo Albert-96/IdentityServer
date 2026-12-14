@@ -127,6 +127,13 @@ public sealed class ProtocolController : ControllerBase
 
         if (exchange is not null && exchange.IsTokenExchangeGrantType())
         {
+            if (IdentityServer.Host.U4.EmployeeSupportExchange.IsRequested(exchange,
+                    context.RequestServices.GetRequiredService<IssuerSettings>()))
+            {
+                return await context.RequestServices.GetRequiredService<IdentityServer.Host.U4.EmployeeSupportExchange>()
+                    .PrepareAsync(context, exchange) ?? Reject(Errors.InvalidGrant);
+            }
+
             return await ExchangeServiceTokenAsync(context, exchange, clients);
         }
 

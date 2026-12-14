@@ -34,9 +34,15 @@ internal sealed class IssuerHttp : IDisposable
         return await client.SendAsync(request);
     }
 
-    public async Task<HttpResponseMessage> PostAsync(string path, object payload, string? csrfToken)
+    public Task<HttpResponseMessage> PostAsync(string path, object payload, string? csrfToken) =>
+        SendJsonAsync(HttpMethod.Post, path, payload, csrfToken);
+
+    public Task<HttpResponseMessage> PutAsync(string path, object payload, string? csrfToken) =>
+        SendJsonAsync(HttpMethod.Put, path, payload, csrfToken);
+
+    private async Task<HttpResponseMessage> SendJsonAsync(HttpMethod method, string path, object payload, string? csrfToken)
     {
-        using var message = new HttpRequestMessage(HttpMethod.Post, path) { Content = JsonContent.Create(payload) };
+        using var message = new HttpRequestMessage(method, path) { Content = JsonContent.Create(payload) };
         if (csrfToken is not null)
         {
             message.Headers.Add("X-CSRF-Token", csrfToken);

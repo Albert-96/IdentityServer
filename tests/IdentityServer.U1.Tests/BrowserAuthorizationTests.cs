@@ -25,6 +25,7 @@ public sealed class BrowserAuthorizationTests
         var approved = new HashSet<string> { client.ClientId };
         Assert.True(BrowserAuthorization.IsConsentExempt(client, approved));
         Assert.False(BrowserAuthorization.IsConsentExempt(client with { FirstParty = false }, approved));
+        Assert.False(BrowserAuthorization.IsConsentExempt(client with { ScopeConsentRequired = true }, approved));
         Assert.False(BrowserAuthorization.IsConsentExempt(client, new HashSet<string>()));
     }
 

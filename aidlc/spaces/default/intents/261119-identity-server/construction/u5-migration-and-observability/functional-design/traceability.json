@@ -1,0 +1,68 @@
+{
+  "stage": "functional-design",
+  "unit": "u5-migration-and-observability",
+  "upstream_ids": [
+    "AC5.5.1",
+    "AC5.5.2",
+    "AC5.5.3",
+    "AC5.5.4",
+    "AC6.1.1",
+    "AC6.3.1",
+    "AC6.3.2",
+    "AC6.3.3",
+    "AC6.3.4",
+    "AC6.3.5"
+  ],
+  "coverage": [
+    {
+      "id": "AC5.5.1",
+      "status": "OK",
+      "target": "BR2.1, BR2.4"
+    },
+    {
+      "id": "AC5.5.2",
+      "status": "OK",
+      "target": "BR2.1, BR2.2"
+    },
+    {
+      "id": "AC5.5.3",
+      "status": "OK",
+      "target": "BR2.1"
+    },
+    {
+      "id": "AC5.5.4",
+      "status": "OK",
+      "target": "BR2.1"
+    },
+    {
+      "id": "AC6.1.1",
+      "status": "OK",
+      "target": "BR1.3"
+    },
+    {
+      "id": "AC6.3.1",
+      "status": "OK",
+      "target": "BR1.1, BR1.2, BR2.5"
+    },
+    {
+      "id": "AC6.3.2",
+      "status": "OK",
+      "target": "BR2.3, BR2.4"
+    },
+    {
+      "id": "AC6.3.3",
+      "status": "OK",
+      "target": "BR2.3, BR2.4"
+    },
+    {
+      "id": "AC6.3.4",
+      "status": "OK",
+      "target": "BR2.3"
+    },
+    {
+      "id": "AC6.3.5",
+      "status": "OK",
+      "target": "BR2.3, BR2.4"
+    }
+  ]
+}

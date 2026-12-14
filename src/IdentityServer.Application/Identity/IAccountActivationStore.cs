@@ -9,6 +9,8 @@ public sealed record ValidatedExternalIdentity(Guid TenantId, Guid ProviderId, l
 public interface IAccountActivationStore
 {
     Task<bool> TryCreateInvitationAsync(Invitation invitation, TenantUser pendingAccount, CancellationToken cancellationToken);
+    Task<bool> TryCreateSupportInvitationAsync(Invitation invitation, TenantUser pendingAccount, SupportInvitationActor actor,
+        CancellationToken cancellationToken) => Task.FromResult(false);
     Task<Invitation?> ReadInvitationAsync(Guid tenantId, Guid invitationId, DateTimeOffset now, CancellationToken cancellationToken);
     Task<bool> TryRedeemAsync(Invitation invitation, DateTimeOffset now, string? passwordVerifier,
         ValidatedExternalIdentity? externalIdentity, CancellationToken cancellationToken);

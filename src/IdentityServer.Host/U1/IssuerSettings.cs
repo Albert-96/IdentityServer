@@ -18,6 +18,10 @@ public sealed class IssuerSettings
     public required string EncryptionCertificatePassword { get; init; }
     public string InternalTenantOperationsAudience { get; init; } = "urn:identityserver:internal:tenant-operations";
     public string EmployeeSupportScope { get; init; } = "employee-support";
+    public string TenantManagementAudience { get; init; } = "urn:identityserver:tenant-management";
+    public Guid? ProductTenantId { get; init; }
+    public string? EmployeePortalClientId { get; init; }
+    public string? EmployeePortalAudience { get; init; }
     public TimeSpan? ClientCredentialOverlap { get; init; }
     public Dictionary<string, string[]> FirstPartyExemptions { get; init; } = new(StringComparer.Ordinal);
 

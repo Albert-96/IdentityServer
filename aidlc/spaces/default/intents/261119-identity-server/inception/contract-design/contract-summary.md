@@ -2188,14 +2188,14 @@ ownerArtifact:
   fields: [ComponentId, MigrationId, PredecessorVersion, TargetVersion, CompatibleHostVersion, IntegrityDigest]
   targets: [catalog, pooled_database, active_dedicated_database]
 migrationRun:
-  input: [MigrationRunId, TargetRoute, VersionedMigrationManifest, ApprovedBackupReference]
+  input: [MigrationRunId, TargetRoute, VersionedMigrationManifest]
   outcome: [completed, already_applied, incompatible, resumable_failure, recovery_required]
 prune:
   input: [PruneRunId, AuthorizedActiveTargetSet, RetentionCutoff]
   outcome: [completed, partial_failure, retryable_failure]
 ```
 
-U5 consumes schema artifacts from owning units through the separate migration executable. Validate backup and current version before changing a target and persist the outcome per target and migration. Resume only unfinished work. Verify version parity and rollback or restore behavior in release rehearsal. The in-host pruning operation resolves active routes, applies expiry and retention boundaries, and preserves unexpired records. U4 tenant storage-tier moves use tenant routing and authorized cutover; schema upgrades follow this separate contract.
+U5 consumes schema artifacts from owning units through the separate migration executable. The operator creates the backup under the SOP before starting migration. Backup verification is an operational responsibility. The executable verifies current schema version, manifest integrity and host compatibility before changing a target and persists the outcome per target and migration. Resume only unfinished work. Verify version parity and rollback or restore behavior in release rehearsal. The in-host pruning operation resolves active routes, applies expiry and retention boundaries, and preserves unexpired records. U4 tenant storage-tier moves use tenant routing and authorized cutover; schema upgrades follow this separate contract. [U5 backup decision](../../construction/u5-migration-and-observability/functional-design/functional-design-questions.md)
 
 ## C13 · Cross-replica host continuity
 

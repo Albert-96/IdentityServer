@@ -313,6 +313,8 @@ internal sealed class LocalIssuer : IAsyncDisposable
     private CatalogDbContext Catalog() =>
         new(new DbContextOptionsBuilder<CatalogDbContext>().UseSqlServer(catalogConnection).Options);
 
+    internal CatalogDbContext CatalogDatabase() => Catalog();
+
     internal TenantDbContext TenantDatabase(Guid? tenantId = null)
     {
         var binding = new TenantBinding();

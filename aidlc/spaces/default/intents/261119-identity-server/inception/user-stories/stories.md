@@ -2,6 +2,18 @@
 
 The first workflow is the approved thin slice. Later workflows describe the remaining product scope. Delivery Planning will set the release boundary.
 
+## Implementation status
+
+| Stories | Status | Remaining verification |
+|---|---|---|
+| US2.4, US5.1–US5.4, US5.6–US5.7 | Implemented through U4 | Assembled release verification remains in U6. |
+| US6.1 | Implemented and locally verified | U5 integration tests passed for pooled and dedicated tenant pruning. |
+| US5.5, US6.3 | U5 implementation locally verified | External log access and immutability, backup and restore rehearsal, and release evidence remain open. |
+| US3.5, US6.2, US6.4 | Release verification pending | U6 owns the remaining integrated checks and release evidence. |
+| US3.2 | Deferred | Later release. |
+
+The U5 checkpoint passed. The U5 advisory review still records an open telemetry health behavior finding. See the [story-to-unit map](../units-generation/unit-of-work-story-map.md) and [U5 review](../../construction/u5-migration-and-observability/code-generation/reviews/review-01.md).
+
 ## Sources
 
 - [Approved requirements](../requirements-analysis/requirements.md)

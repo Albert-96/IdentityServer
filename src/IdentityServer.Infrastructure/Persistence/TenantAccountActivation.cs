@@ -1,4 +1,6 @@
+using System.Text.Json;
 using IdentityServer.Application.Identity;
+using IdentityServer.Domain.Audit;
 using IdentityServer.Domain.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -9,9 +11,7 @@ public sealed partial class TenantAccountStore
     public Task<bool> TryCreateInvitationAsync(Invitation invitation, TenantUser pendingAccount, CancellationToken cancellationToken)
     {
         CheckRoute(invitation.TenantId);
-        if (pendingAccount.TenantId != invitation.TenantId || invitation.PendingUserId != pendingAccount.UserId ||
-            pendingAccount.Status != UserStatus.Invited || pendingAccount.AccountKind != AccountKind.Human ||
-            pendingAccount.CredentialReference is not null || pendingAccount.Email != invitation.InviteeEmail)
+        if (invitation.CreatedByUserId.HasValue || !Matches(invitation, pendingAccount))
         {
             return Task.FromResult(false);
         }
@@ -20,6 +20,41 @@ public sealed partial class TenantAccountStore
         database.Invitations.Add(invitation);
         return TrySaveAsync(cancellationToken);
     }
+
+    public async Task<bool> TryCreateSupportInvitationAsync(Invitation invitation, TenantUser pendingAccount,
+        SupportInvitationActor actor, CancellationToken cancellationToken)
+    {
+        CheckRoute(invitation.TenantId);
+        if (!Matches(invitation, pendingAccount) || invitation.CreatedByUserId != actor.LocalSubjectId ||
+            actor.EmployeeId == Guid.Empty || actor.Timestamp == default ||
+            actor.TraceId is not { Length: 32 } || !actor.TraceId.All(char.IsAsciiHexDigit) ||
+            !await database.Users.AnyAsync(user => user.TenantId == invitation.TenantId && user.UserId == actor.LocalSubjectId &&
+                user.AccountKind == AccountKind.PlatformSupport && user.Status == UserStatus.Active &&
+                user.CredentialReference == null, cancellationToken))
+        {
+            return false;
+        }
+
+        var audit = new AuditEvent(AccountProofProtection.StableIdentity(invitation.InvitationId, "support-invitation"),
+            AuditScope.Tenant, AuditEventType.AccountAdministration, AuditOutcome.Succeeded, actor.Timestamp,
+            actor.TraceId, invitation.TenantId, actor.EmployeeId, invitation.InvitationId, null, null,
+            AuditAction.Create, AuditObjectType.Invitation);
+        database.Users.Add(pendingAccount);
+        database.Invitations.Add(invitation);
+        database.AdministrativeAudit.Add(new()
+        {
+            TenantId = invitation.TenantId,
+            EventId = audit.EventId,
+            CreatedAt = audit.Timestamp,
+            SafePayload = JsonSerializer.Serialize(audit),
+        });
+        return await TrySaveAsync(cancellationToken);
+    }
+
+    private static bool Matches(Invitation invitation, TenantUser account) =>
+        account.TenantId == invitation.TenantId && invitation.PendingUserId == account.UserId &&
+        account.Status == UserStatus.Invited && account.AccountKind == AccountKind.Human &&
+        account.CredentialReference is null && account.Email == invitation.InviteeEmail;
 
     public Task<Invitation?> ReadInvitationAsync(Guid tenantId, Guid invitationId, DateTimeOffset now,
         CancellationToken cancellationToken) =>
@@ -90,6 +125,7 @@ public sealed partial class TenantAccountStore
             value.ProviderId == provider.ProviderId && value.Revision == expectedRevision)
             .ExecuteUpdateAsync(set => set.SetProperty(value => value.Status, provider.Status)
                 .SetProperty(value => value.Authority, provider.Authority)
+                .SetProperty(value => value.DisplayName, provider.DisplayName)
                 .SetProperty(value => value.ClientId, provider.ClientId)
                 .SetProperty(value => value.SecretReference, provider.SecretReference)
                 .SetProperty(value => value.ClaimMapping, provider.ClaimMapping)

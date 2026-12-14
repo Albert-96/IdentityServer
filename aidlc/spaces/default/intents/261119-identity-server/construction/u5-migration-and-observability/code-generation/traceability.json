@@ -1,0 +1,188 @@
+{
+  "stage": "code-generation",
+  "unit": "u5-migration-and-observability",
+  "upstream_ids": [
+    "AC5.5.1",
+    "AC5.5.2",
+    "AC5.5.3",
+    "AC5.5.4",
+    "AC6.1.1",
+    "AC6.3.1",
+    "AC6.3.2",
+    "AC6.3.3",
+    "AC6.3.4",
+    "AC6.3.5",
+    "NFR2.1",
+    "NFR2.2",
+    "NFR1.1",
+    "NFR1.2",
+    "NFR6.1",
+    "NFR6.2",
+    "NFR3.1",
+    "NFR3.2",
+    "NFR3.3",
+    "NFR3.4",
+    "NFR4.1",
+    "NFR9.1",
+    "BR1.1",
+    "BR1.2",
+    "BR1.3",
+    "BR2.1",
+    "BR2.2",
+    "BR2.3",
+    "BR2.4",
+    "BR2.5"
+  ],
+  "coverage": [
+    {
+      "id": "AC5.5.1",
+      "status": "OK",
+      "target": "tests/IdentityServer.U5.IntegrationTests/DurableAuditTests.cs"
+    },
+    {
+      "id": "AC5.5.2",
+      "status": "OK",
+      "target": "tests/IdentityServer.U5.IntegrationTests/DurableAuditTests.cs"
+    },
+    {
+      "id": "AC5.5.3",
+      "status": "OK",
+      "target": "tests/IdentityServer.U5.IntegrationTests/DurableAuditTests.cs"
+    },
+    {
+      "id": "AC5.5.4",
+      "status": "N/A",
+      "target": "U4 owns the platform-vs-employee support actor event producers"
+    },
+    {
+      "id": "AC6.1.1",
+      "status": "OK",
+      "target": "tests/IdentityServer.U5.IntegrationTests/AuthorizationPruningTests.cs"
+    },
+    {
+      "id": "AC6.3.1",
+      "status": "OK",
+      "target": "tests/IdentityServer.U5.IntegrationTests/MigrationRunTests.cs"
+    },
+    {
+      "id": "AC6.3.2",
+      "status": "OK",
+      "target": "tests/IdentityServer.U5.IntegrationTests/TelemetryExportTests.cs"
+    },
+    {
+      "id": "AC6.3.3",
+      "status": "OK",
+      "target": "tests/IdentityServer.U5.IntegrationTests/TelemetryExportTests.cs"
+    },
+    {
+      "id": "AC6.3.4",
+      "status": "OK",
+      "target": "src/IdentityServer.Host/U5/OperationalWorkers.cs"
+    },
+    {
+      "id": "AC6.3.5",
+      "status": "OK",
+      "target": "src/IdentityServer.Host/U5/TelemetrySignals.cs"
+    },
+    {
+      "id": "NFR2.1",
+      "status": "N/A",
+      "target": "Representative peak workload qualification is release evidence"
+    },
+    {
+      "id": "NFR2.2",
+      "status": "OK",
+      "target": "src/IdentityServer.Host/U5/OperationalWorkers.cs"
+    },
+    {
+      "id": "NFR1.1",
+      "status": "N/A",
+      "target": "Production identities, query restrictions and penetration checks are release evidence"
+    },
+    {
+      "id": "NFR1.2",
+      "status": "OK",
+      "target": "tests/IdentityServer.U5.IntegrationTests/MigrationRunTests.cs"
+    },
+    {
+      "id": "NFR6.1",
+      "status": "N/A",
+      "target": "Receiving storage retention enforcement is release qualification"
+    },
+    {
+      "id": "NFR6.2",
+      "status": "OK",
+      "target": "tests/IdentityServer.U5.IntegrationTests/TelemetryExportTests.cs"
+    },
+    {
+      "id": "NFR3.1",
+      "status": "N/A",
+      "target": "Representative capacity qualification is release evidence"
+    },
+    {
+      "id": "NFR3.2",
+      "status": "OK",
+      "target": "tests/IdentityServer.U5.IntegrationTests/AuthorizationPruningTests.cs"
+    },
+    {
+      "id": "NFR3.3",
+      "status": "N/A",
+      "target": "Disaster RPO/RTO and availability are release qualification"
+    },
+    {
+      "id": "NFR3.4",
+      "status": "OK",
+      "target": "tests/IdentityServer.U5.IntegrationTests/MigrationRunTests.cs"
+    },
+    {
+      "id": "NFR4.1",
+      "status": "OK",
+      "target": "tests/IdentityServer.U5.IntegrationTests/AuthorizationPruningTests.cs"
+    },
+    {
+      "id": "NFR9.1",
+      "status": "N/A",
+      "target": "Operator backup and restore and production version parity are release rehearsal evidence"
+    },
+    {
+      "id": "BR1.1",
+      "status": "OK",
+      "target": "src/IdentityServer.Migrations/Operations.md"
+    },
+    {
+      "id": "BR1.2",
+      "status": "OK",
+      "target": "src/IdentityServer.Migrations/MigrationRun.cs"
+    },
+    {
+      "id": "BR1.3",
+      "status": "OK",
+      "target": "tests/IdentityServer.U5.IntegrationTests/AuthorizationPruningTests.cs"
+    },
+    {
+      "id": "BR2.1",
+      "status": "OK",
+      "target": "tests/IdentityServer.U5.IntegrationTests/DurableAuditTests.cs"
+    },
+    {
+      "id": "BR2.2",
+      "status": "OK",
+      "target": "tests/IdentityServer.U5.IntegrationTests/DurableAuditTests.cs"
+    },
+    {
+      "id": "BR2.3",
+      "status": "OK",
+      "target": "tests/IdentityServer.U5.IntegrationTests/TelemetryExportTests.cs"
+    },
+    {
+      "id": "BR2.4",
+      "status": "OK",
+      "target": "tests/IdentityServer.U5.IntegrationTests/TelemetryExportTests.cs"
+    },
+    {
+      "id": "BR2.5",
+      "status": "OK",
+      "target": "src/IdentityServer.Host/U5/OperationalWorkers.cs"
+    }
+  ]
+}

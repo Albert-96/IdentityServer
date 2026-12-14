@@ -25,6 +25,28 @@ public sealed class RegisterClient(RegistrationPermission permission, IClientReg
             return new RegistrationResult(RegistrationStatus.Forbidden);
         }
 
+        var errors = await ValidateAsync(tenantId, input, cancellationToken);
+
+        if (errors.Count != 0)
+        {
+            return new RegistrationResult(RegistrationStatus.Invalid, Errors: errors);
+        }
+
+        var registered = await clients.TryRegisterAsync(ToRegistration(tenantId, input), cancellationToken);
+        return registered is null
+            ? new RegistrationResult(RegistrationStatus.Conflict)
+            : new RegistrationResult(RegistrationStatus.Registered, registered);
+    }
+
+    public static ConfidentialClientRegistration ToRegistration(Guid tenantId, RegisterClientInput input) =>
+        new(tenantId, input.ClientId, input.DisplayName,
+            input.RedirectUris.Select(static uri => new Uri(uri)).ToArray(),
+            input.PostLogoutRedirectUris.Select(static uri => new Uri(uri)).ToArray(), input.Scopes, input.Grant, input.Profile,
+            input.RequireDPoP, input.AllowPushedAuthorization, input.AllowTokenExchange, input.AssertionKey);
+
+    public async Task<IReadOnlyDictionary<string, string>> ValidateAsync(Guid tenantId, RegisterClientInput input,
+        CancellationToken cancellationToken)
+    {
         var errors = Validate(input);
         if (errors.Count == 0)
         {
@@ -36,19 +58,7 @@ public sealed class RegisterClient(RegistrationPermission permission, IClientReg
             }
         }
 
-        if (errors.Count != 0)
-        {
-            return new RegistrationResult(RegistrationStatus.Invalid, Errors: errors);
-        }
-
-        var registration = new ConfidentialClientRegistration(tenantId, input.ClientId, input.DisplayName,
-            input.RedirectUris.Select(static uri => new Uri(uri)).ToArray(),
-            input.PostLogoutRedirectUris.Select(static uri => new Uri(uri)).ToArray(), input.Scopes, input.Grant, input.Profile,
-            input.RequireDPoP, input.AllowPushedAuthorization, input.AllowTokenExchange, input.AssertionKey);
-        var registered = await clients.TryRegisterAsync(registration, cancellationToken);
-        return registered is null
-            ? new RegistrationResult(RegistrationStatus.Conflict)
-            : new RegistrationResult(RegistrationStatus.Registered, registered);
+        return errors;
     }
 
     private static Dictionary<string, string> Validate(RegisterClientInput input)

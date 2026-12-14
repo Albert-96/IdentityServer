@@ -1,0 +1,87 @@
+<main>
+  <h1>Tenant administration</h1>
+  <p role="status" aria-live="polite" data-testid="tenant-admin-status">{{ status() }}</p>
+
+  @if (ready()) {
+    @if (mayReadAccounts()) {
+      <section aria-labelledby="account-lookup">
+        <h2 id="account-lookup">Find an account</h2>
+        <form #lookup (submit)="read($event, lookup)">
+          <label>Account ID <input name="userId" required data-testid="account-lookup-id"></label>
+          <button type="submit" [disabled]="busy()" data-testid="account-lookup-submit">Find account</button>
+        </form>
+        @if (account(); as member) {
+          <p data-testid="account-lookup-result">{{ member.userName }} · {{ ['Active', 'Disabled', 'Invited', 'Recovery required'][member.status] }}</p>
+        }
+      </section>
+    }
+
+    @if (permissions().includes('account.manage')) {
+      <section aria-labelledby="invite-title">
+        <h2 id="invite-title">Invite a user</h2>
+        <form #inviteForm (submit)="invite($event, inviteForm)">
+          <label>Operation ID <input name="operationId" required data-testid="tenant-invite-operation"></label>
+          <label>Email <input name="email" type="email" required data-testid="tenant-invite-email"></label>
+          <button type="submit" [disabled]="busy()" data-testid="tenant-invite-submit">Invite user</button>
+        </form>
+      </section>
+      <section aria-labelledby="state-title">
+        <h2 id="state-title">Manage account access</h2>
+        <form #stateForm (submit)="accountState($event, stateForm)">
+          <label>Account ID <input name="userId" [value]="account()?.userId ?? ''" required data-testid="tenant-state-user"></label>
+          <label>Operation ID <input name="operationId" required data-testid="tenant-state-operation"></label>
+          <label>Current version <input name="expectedVersion" [value]="account()?.credentialVersion ?? ''" type="number" min="0" required data-testid="tenant-state-version"></label>
+          <label>Action
+            <select name="command" data-testid="tenant-state-action">
+              <option value="2">Disable</option>
+              <option value="3">Enable</option>
+              <option value="4">Unlock</option>
+              <option value="5">Require password reset</option>
+            </select>
+          </label>
+          <button type="submit" [disabled]="busy()" data-testid="tenant-state-submit">Save account access</button>
+        </form>
+      </section>
+    }
+
+    @if (permissions().includes('provider.manage')) {
+      <section aria-labelledby="provider-title">
+        <h2 id="provider-title">Configure an OIDC provider</h2>
+        <form #providerForm (submit)="provider($event, providerForm)">
+          <label>Provider ID <input name="providerId" required data-testid="provider-id"></label>
+          <label>Display name <input name="displayName" maxlength="200" data-testid="provider-display-name"></label>
+          <label>Issuer URL <input name="authority" type="url" required data-testid="provider-authority"></label>
+          <label>Client ID <input name="clientId" required data-testid="provider-client"></label>
+          <label>Approved secret reference <input name="secretReference" data-testid="provider-secret-reference"></label>
+          <label>Email claim <input name="emailClaim" value="email" required data-testid="provider-email-claim"></label>
+          <label>Verified email claim <input name="verifiedClaim" value="email_verified" required data-testid="provider-verified-claim"></label>
+          <label>Current version for updates <input name="expectedVersion" type="number" min="0" data-testid="provider-version"></label>
+          <label><input type="checkbox" name="enabled" data-testid="provider-enabled"> Enabled</label>
+          <button type="submit" [disabled]="busy()" data-testid="provider-submit">Save provider</button>
+        </form>
+      </section>
+    }
+
+    @if (permissions().includes('client.register')) {
+      <a href="/admin/clients" data-testid="tenant-client-registration">Register a client</a>
+    }
+
+    @if (permissions().includes('tenant-admin.delegate')) {
+      <section aria-labelledby="delegate-title">
+        <h2 id="delegate-title">Delegate tenant administrator permissions</h2>
+        <form #delegateForm (submit)="delegate($event, delegateForm)">
+          <label>Account ID <input name="userId" required data-testid="tenant-delegate-user"></label>
+          <fieldset>
+            <legend>Permissions to assign</legend>
+            @for (permission of delegable; track permission.value) {
+              @if (permissions().includes(permission.value)) {
+                <label><input type="checkbox" name="permissions" [value]="permission.value"> {{ permission.label }}</label>
+              }
+            }
+          </fieldset>
+          <button type="submit" [disabled]="busy()" data-testid="tenant-delegate-submit">Save permissions</button>
+        </form>
+      </section>
+    }
+  }
+</main>
